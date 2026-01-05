@@ -1,0 +1,22 @@
+from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, func
+from sqlalchemy.orm import relationship
+from database import Base
+
+
+class Video(Base):
+    __tablename__ = "videos"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    title = Column(String(255))
+    description = Column(Text)
+    filename = Column(String(255))
+    created_at = Column(DateTime, server_default=func.now())
+    views = Column(Integer, default=0)
+
+    # Relationships
+    user = relationship("User", back_populates="videos")
+    reactions = relationship("VideoReaction", back_populates="video", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f"<Video(id={self.id}, title='{self.title}', views={self.views})>"
