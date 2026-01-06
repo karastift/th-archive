@@ -54,74 +54,25 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ video }) => {
   }, [isPlaying, progress]);
 
   return (
-    <div className="relative bg-black rounded-lg overflow-hidden group" onMouseMove={handleMouseMove}>
-      <div className="aspect-video bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-gray-400 mb-4">Video Preview</div>
-          <div className="text-6xl text-gray-600 mb-2">▶</div>
-          <div className="text-gray-500">{video?.title || "Sample Video"}</div>
-        </div>
+    <div className="relative bg-white rounded-lg shadow overflow-hidden group" onMouseMove={handleMouseMove}>
+      <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+        {video?.streamUrl ? (
+          <video
+            src={video.streamUrl}
+            controls
+            className="w-full h-full object-contain bg-black"
+          />
+        ) : (
+          <div className="text-center">
+            <div className="text-gray-600 mb-4">Video Preview</div>
+            <div className="text-6xl text-gray-400 mb-2">▶</div>
+            <div className="text-gray-700">{video?.title || "Sample Video"}</div>
+          </div>
+        )}
       </div>
 
-      <div className={`absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-6 transition-opacity ${
-        showControls ? 'opacity-100' : 'opacity-0'
-      }`}>
-        <div 
-          className="w-full h-1.5 bg-gray-600 rounded-full mb-4 cursor-pointer hover:h-2 transition-all"
-          onClick={handleProgressClick}
-        >
-          <div 
-            className="h-full bg-blue-600 rounded-full relative"
-            style={{ width: `${progress}%` }}
-          >
-            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-blue-500 rounded-full"></div>
-          </div>
-        </div>
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <button 
-              onClick={handlePlayPause}
-              className="text-white hover:text-blue-400 transition"
-            >
-              {isPlaying ? <Pause size={24} /> : <Play size={24} />}
-            </button>
-            <button className="text-white hover:text-blue-400 transition">
-              <SkipBack size={20} />
-            </button>
-            <button className="text-white hover:text-blue-400 transition">
-              <SkipForward size={20} />
-            </button>
-            <div className="flex items-center space-x-2">
-              <button 
-                onClick={() => setIsMuted(!isMuted)}
-                className="text-white hover:text-blue-400 transition"
-              >
-                {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
-              </button>
-              <input 
-                type="range" 
-                min="0" 
-                max="100" 
-                value={isMuted ? 0 : volume}
-                onChange={handleVolumeChange}
-                className="w-20 h-1 accent-blue-600"
-              />
-            </div>
-            <span className="text-white text-sm">
-              {formatTime(progress * 7.54)} / {formatTime(754)}
-            </span>
-          </div>
-          <div className="flex items-center space-x-4">
-            <button className="text-white hover:text-blue-400 transition">
-              <Settings size={20} />
-            </button>
-            <button className="text-white hover:text-blue-400 transition">
-              <Maximize size={20} />
-            </button>
-          </div>
-        </div>
-      </div>
+
     </div>
   );
 };

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 from typing import List, Optional
 import logging
 import uuid
@@ -17,8 +18,12 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
+import mimetypes
+
 # Local storage directory for videos
-UPLOAD_DIR = "uploads"
+# Use the repository-level `uploads/` directory to store uploaded files.
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+UPLOAD_DIR = os.path.join(REPO_ROOT, "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
@@ -55,14 +60,30 @@ async def upload_video(
     user_id: int = Form(...),
     db: Session = Depends(get_db)
 ):
+    print("Hey")
     """Upload a video file"""
-    # Verify user exists
+    # Log incoming request details to help debug client errors (404/400)
+    try:
+        logger.info(f"Upload request: title={title!r} filename={getattr(file, 'filename', None)!r} content_type={getattr(file, 'content_type', None)!r} user_id={user_id}")
+    except Exception as e:
+        logger.warning(f"Failed to log upload request details: {e}")
+    # Verify user exists; if not, create a lightweight user record
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
-        )
+        try:
+            new_username = f"user_{user_id}"
+            user = User(id=user_id, username=new_username)
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+            logger.info(f"Created new user {user.id} with username={user.username}")
+        except IntegrityError as e:
+            db.rollback()
+            logger.error(f"Failed to create user for user_id={user_id}: {e}")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to create user"
+            )
     
     # Validate file type
     if not file.content_type.startswith("video/"):
@@ -158,9 +179,11 @@ async def stream_video(video_id: int, db: Session = Depends(get_db)):
     video.views += 1
     db.commit()
     
+    # Try to guess the mime type from the filename; fall back to octet-stream
+    media_type = mimetypes.guess_type(file_path)[0] or "application/octet-stream"
     return FileResponse(
         file_path,
-        media_type="video/mp4",
+        media_type=media_type,
         filename=video.filename
     )
 

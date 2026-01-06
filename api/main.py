@@ -3,7 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import logging
 
-from routers import videos, users, reactions
+# Import routers in a way that works whether this module is executed
+# from the repo root or from the `api/` folder. This avoids import issues
+# that can lead to routers not being registered and returning 404s.
+try:
+    from routers import videos, users, reactions
+except Exception:
+    from api.routers import videos, users, reactions
 
 
 @asynccontextmanager
@@ -24,6 +30,9 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
@@ -37,6 +46,14 @@ app.add_middleware(
 app.include_router(users.router, prefix="/api/users", tags=["Users"])
 app.include_router(videos.router, prefix="/api/videos", tags=["Videos"])
 app.include_router(reactions.router, prefix="/api/reactions", tags=["Reactions"])
+
+# Log registered routes to help debugging missing endpoints (like /api/videos/upload)
+for r in app.routes:
+    try:
+        logging.info(f"Route: {r.path}  methods={getattr(r, 'methods', None)} name={r.name}")
+    except Exception:
+        # Some routes may not expose `path`/`methods` in the same way; skip them
+        continue
 
 
 @app.get("/")
