@@ -20,8 +20,7 @@ router = APIRouter()
 
 import mimetypes
 
-# Local storage directory for videos
-# Use the repository-level `uploads/` directory to store uploaded files.
+# Local storage directory for videos — use repository-level `uploads/`
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 UPLOAD_DIR = os.path.join(REPO_ROOT, "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -34,6 +33,13 @@ class VideoCreate(BaseModel):
     user_id: int
 
 
+class UserResponse(BaseModel):
+    id: int
+    username: str
+
+    class Config:
+        from_attributes = True
+
 class VideoResponse(BaseModel):
     id: int
     user_id: int
@@ -42,6 +48,7 @@ class VideoResponse(BaseModel):
     filename: str
     created_at: datetime
     views: int
+    author: str
 
     class Config:
         from_attributes = True
@@ -60,7 +67,6 @@ async def upload_video(
     user_id: int = Form(...),
     db: Session = Depends(get_db)
 ):
-    print("Hey")
     """Upload a video file"""
     # Log incoming request details to help debug client errors (404/400)
     try:
@@ -142,19 +148,44 @@ def get_videos(
         query = query.filter(Video.user_id == user_id)
     
     videos = query.order_by(Video.created_at.desc()).offset(skip).limit(limit).all()
-    return videos
+
+    # Map to the same format as get_video
+    return [
+        {
+            "id": video.id,
+            "user_id": video.user_id,
+            "title": video.title,
+            "description": video.description,
+            "filename": video.filename,
+            "created_at": video.created_at,
+            "views": video.views,
+            "author": video.user.username
+        }
+        for video in videos
+    ]
+
 
 
 @router.get("/{video_id}", response_model=VideoResponse)
 def get_video(video_id: int, db: Session = Depends(get_db)):
     """Get video by ID"""
     video = db.query(Video).filter(Video.id == video_id).first()
+
     if not video:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Video not found"
         )
-    return video
+    return {
+        "id": video.id,
+        "user_id": video.user.id,
+        "title": video.title,
+        "description": video.description,
+        "filename": video.filename,
+        "created_at": video.created_at,
+        "views": video.views,
+        "author": video.user.username
+    }
 
 
 @router.get("/{video_id}/stream")
@@ -168,7 +199,6 @@ async def stream_video(video_id: int, db: Session = Depends(get_db)):
         )
     
     file_path = os.path.join(UPLOAD_DIR, video.filename)
-    
     if not os.path.exists(file_path):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

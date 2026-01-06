@@ -10,7 +10,7 @@ export default function ProfilePage() {
   const [userVideos, setUserVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
-  const userId = 1; // TODO: replace with real auth user id
+  const userId = 1;
 
   useEffect(() => {
     const fetchUserVideos = async () => {
@@ -26,7 +26,7 @@ export default function ProfilePage() {
             views: v.views ?? 0,
             uploadDate: v.created_at ? new Date(v.created_at).toLocaleDateString() : '',
             author: `User ${v.user_id}`,
-            streamUrl: `${VIDEOS_BASE}/${v.id}/stream`,
+            streamUrl: `${VIDEOS_BASE}${v.id}/stream`,
             filename: v.filename
           }));
           setUserVideos(mapped);

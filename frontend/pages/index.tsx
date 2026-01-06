@@ -31,8 +31,8 @@ export default function Home() {
         duration: undefined,
         views: v.views ?? 0,
         uploadDate: v.created_at ? new Date(v.created_at).toLocaleDateString() : '',
-        author: `User ${v.user_id}`,
-        streamUrl: `${VIDEOS_BASE}/${v.id}/stream`,
+        author: `${v.author}`,
+        streamUrl: `${VIDEOS_BASE}${v.id}/stream`,
         filename: v.filename
       }));
       setVideos(mapped);

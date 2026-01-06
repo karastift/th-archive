@@ -20,8 +20,36 @@ export default function UploadPage() {
       <Navbar />
       <div className="max-w-4xl mx-auto px-6 py-8">
       <h2 className="text-3xl font-bold text-gray-900 mb-8">Upload Video</h2>
+      <div className="mt-4 bg-white rounded-lg p-6 shadow">
+        <h3 className="text-gray-900 font-semibold mb-4">Video Details</h3>
+        <div className="space-y-4">
+          <div>
+            <label className="text-gray-700 block mb-2">Title</label>
+            <input 
+              type="text" 
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full bg-gray-100 text-gray-900 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" 
+            />
+          </div>
+          <div>
+            <label className="text-gray-700 block mb-2">Description</label>
+            <textarea 
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full bg-gray-100 text-gray-900 rounded-lg px-4 py-2 h-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          {message && (
+            <div className="text-sm text-gray-700">{message}</div>
+          )}
+          {uploading && (
+            <div className="text-sm text-blue-600">Uploading...</div>
+          )}
+        </div>
+      </div>
       <div 
-        className={`border-2 border-dashed rounded-lg p-12 text-center transition ${
+        className={`mt-8 border-2 border-dashed rounded-lg p-12 text-center transition ${
           dragActive ? 'border-blue-500 bg-blue-500/10' : 'border-gray-300 hover:border-gray-400'
         }`}
         onDragEnter={() => setDragActive(true)}
@@ -52,7 +80,7 @@ export default function UploadPage() {
             setMessage(null);
 
             const API_BASE = 'http://localhost:8000/api/videos';
-            const userId = 1; // TODO: replace with real auth user id
+            const userId = 1;
 
             try {
               for (let i = 0; i < files.length; i++) {
@@ -86,34 +114,6 @@ export default function UploadPage() {
             }
           }}
         />
-      </div>
-      <div className="mt-8 bg-white rounded-lg p-6 shadow">
-        <h3 className="text-gray-900 font-semibold mb-4">Video Details</h3>
-        <div className="space-y-4">
-          <div>
-            <label className="text-gray-700 block mb-2">Title</label>
-            <input 
-              type="text" 
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-gray-100 text-gray-900 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" 
-            />
-          </div>
-          <div>
-            <label className="text-gray-700 block mb-2">Description</label>
-            <textarea 
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full bg-gray-100 text-gray-900 rounded-lg px-4 py-2 h-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          {message && (
-            <div className="text-sm text-gray-700">{message}</div>
-          )}
-          {uploading && (
-            <div className="text-sm text-blue-600">Uploading...</div>
-          )}
-        </div>
       </div>
     </div>
     </div>

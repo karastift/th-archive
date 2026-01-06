@@ -11,7 +11,7 @@ export const Navbar: React.FC = () => {
     <nav className="border-b border-gray-200 bg-white px-6 py-4">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <Link href="/" className="flex items-center justify-center hover:opacity-80 transition">
+          <Link href="/" className="flex items-center justify-center transition">
             <img 
               src={logo.src} 
               alt="TH Archive Logo" 
@@ -20,7 +20,7 @@ export const Navbar: React.FC = () => {
           </Link>
           <Link 
             href="/"
-            className="text-2xl font-bold text-gray-900 cursor-pointer hover:text-blue-600 transition"
+            className="text-2xl font-bold text-gray-900 cursor-pointer transition"
           >
             TH Archive
           </Link>

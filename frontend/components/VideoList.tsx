@@ -27,7 +27,7 @@ export const VideoList: React.FC<VideoListProps> = ({ videos, onVideoSelect }) =
           </div>
           <div className="p-4">
             <h3 className="text-gray-900 font-semibold mb-2 line-clamp-2">{video.title}</h3>
-            <p className="text-gray-600 text-sm">{video.author}</p>
+            <p className="text-gray-600 text-sm">@{video.author}</p>
             <div className="flex items-center text-gray-500 text-xs mt-2 space-x-2">
               <span>{video.views} views</span>
               <span>•</span>

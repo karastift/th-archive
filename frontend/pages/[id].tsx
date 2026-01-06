@@ -5,7 +5,7 @@ import { Video } from '../types';
 import { Navbar } from '../components/Navbar';
 
 const API_BASE_URL = 'http://localhost:8000';
-const VIDEOS_BASE = `${API_BASE_URL}/api/videos/`;
+const VIDEOS_BASE = `${API_BASE_URL}/api/videos`;
 
 export default function VideoPage() {
   const router = useRouter();
@@ -24,7 +24,7 @@ export default function VideoPage() {
         setError(null);
         
         // Fetch the specific video
-        const videoResponse = await fetch(`${VIDEOS_BASE}${id}`);
+        const videoResponse = await fetch(`${VIDEOS_BASE}/${id}`);
         if (!videoResponse.ok) {
           throw new Error('Failed to fetch video');
         }
@@ -37,7 +37,7 @@ export default function VideoPage() {
           duration: undefined,
           views: videoData.views ?? 0,
           uploadDate: videoData.created_at ? new Date(videoData.created_at).toLocaleDateString() : '',
-          author: `User ${videoData.user_id}`,
+          author: `@${videoData.author}`,
           streamUrl: `${VIDEOS_BASE}/${videoData.id}/stream`,
           filename: videoData.filename
         };
@@ -53,7 +53,7 @@ export default function VideoPage() {
             .map((v: any) => ({
               id: v.id,
               title: v.title,
-              thumbnail: v.filename ? `${VIDEOS_BASE}/${v.id}/stream` : '/assets/placeholder.jpg',
+              thumbnail: '/uploads/video-placeholder.jpg',
               duration: undefined,
               views: v.views ?? 0,
               uploadDate: v.created_at ? new Date(v.created_at).toLocaleDateString() : '',
@@ -116,18 +116,18 @@ export default function VideoPage() {
                   <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full"></div>
                   <div>
                     <p className="text-gray-900 font-semibold">{video.author}</p>
-                    <p className="text-gray-600 text-sm">1.2M subscribers</p>
+                    <p className="text-gray-600 text-sm">1.5M subscribers</p>
                   </div>
                   <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full transition ml-4">
-                    Subscribe
+                    Abbonieren
                   </button>
                 </div>
                 <div className="flex space-x-2">
                   <button className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition">
-                    👍 Like
+                    ♥️ Like
                   </button>
                   <button className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition">
-                    Share
+                    Teilen
                   </button>
                 </div>
               </div>
