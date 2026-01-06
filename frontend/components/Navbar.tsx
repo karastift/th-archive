@@ -11,18 +11,12 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
     <nav className="bg-gray-900 border-b border-gray-800 px-6 py-4">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center space-x-8">
-          <h1 className="text-2xl font-bold text-white">VideoHub</h1>
-          <div className="flex space-x-4">
-            <button 
-              onClick={() => onNavigate('home')}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition ${
-                currentPage === 'home' ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800'
-              }`}
-            >
-              <Home size={18} />
-              <span>Home</span>
-            </button>
-          </div>
+          <h1 
+            onClick={() => onNavigate('home')}
+            className="text-2xl font-bold text-white cursor-pointer hover:text-blue-400 transition"
+          >
+            VideoHub
+          </h1>
         </div>
         <div className="flex items-center space-x-4">
           <div className="relative">

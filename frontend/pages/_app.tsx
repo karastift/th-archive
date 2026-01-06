@@ -173,10 +173,6 @@ const App: React.FC = () => {
     );
   }
 
-  function onVideoSelect(video: Video): void {
-    throw new Error('Function not implemented.');
-  }
-
   return (
     <div className="min-h-screen bg-gray-900">
       <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
@@ -188,18 +184,15 @@ const App: React.FC = () => {
       )}
       
       {currentPage === 'home' && (
-            <VideoDashboard videos={videos} onVideoSelect={onVideoSelect} />
+        <VideoDashboard videos={videos} onVideoSelect={handleVideoSelect} />
       )}
       
       {currentPage === 'upload' && (
-        <UploadPage 
-        />
+        <UploadPage />
       )}
       
       {currentPage === 'profile' && (
-        <ProfilePage 
-        userVideos={videos}
-        />
+        <ProfilePage userVideos={videos} />
       )}
       
       {currentPage === 'video' && selectedVideo && (
