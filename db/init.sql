@@ -9,6 +9,7 @@ CREATE TABLE videos (
   title VARCHAR(255),
   description TEXT,
   filename VARCHAR(255),
+  preview_filename VARCHAR(255),
   created_at TIMESTAMP DEFAULT NOW(),
   views INT DEFAULT 0
 );

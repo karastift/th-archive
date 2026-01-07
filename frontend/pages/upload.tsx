@@ -1,14 +1,18 @@
 import React, { useState, useRef } from 'react';
 import { Upload } from 'lucide-react';
+import { useRouter } from 'next/router';
+import toast from 'react-hot-toast';
 import { Navbar } from '../components/Navbar';
 
 export default function UploadPage() {
+  const router = useRouter();
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const previewInputRef = useRef<HTMLInputElement | null>(null);
   const [title, setTitle] = useState<string>('');
   const [description, setDescription] = useState<string>('');
+  const [previewFile, setPreviewFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
-  const [message, setMessage] = useState<string | null>(null);
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
@@ -40,9 +44,33 @@ export default function UploadPage() {
               className="w-full bg-gray-100 text-gray-900 rounded-lg px-4 py-2 h-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-          {message && (
-            <div className="text-sm text-gray-700">{message}</div>
-          )}
+          <div>
+            <label className="text-gray-700 block mb-2">Preview Picture (optional)</label>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => previewInputRef.current?.click()}
+                className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition"
+              >
+                Choose Preview
+              </button>
+              <span className="text-gray-600">
+                {previewFile ? previewFile.name : 'No preview selected'}
+              </span>
+            </div>
+            <input
+              ref={previewInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  setPreviewFile(file);
+                }
+              }}
+            />
+          </div>
           {uploading && (
             <div className="text-sm text-blue-600">Uploading...</div>
           )}
@@ -77,10 +105,10 @@ export default function UploadPage() {
             const files = e.target.files;
             if (!files || files.length === 0) return;
             setUploading(true);
-            setMessage(null);
 
             const API_BASE = 'http://localhost:8000/api/videos';
             const userId = 1;
+            let hasError = false;
 
             try {
               for (let i = 0; i < files.length; i++) {
@@ -90,6 +118,13 @@ export default function UploadPage() {
                 formData.append('title', title || file.name);
                 formData.append('description', description || '');
                 formData.append('user_id', userId.toString());
+
+                // Add preview file or placeholder
+                if (previewFile) {
+                  formData.append('preview', previewFile);
+                } else {
+                  formData.append('preview', 'preview-placeholder.jpg');
+                }
 
                 const res = await fetch(`${API_BASE}/upload/`, {
                   method: 'POST',
@@ -105,10 +140,11 @@ export default function UploadPage() {
                 console.log('Uploaded video:', data);
               }
 
-              setMessage('Upload successful');
+              toast.success('Upload successful');
+              setTimeout(() => router.push('/'), 2000);
             } catch (err) {
               console.error('Upload error:', err);
-              setMessage('Upload failed');
+              toast.error('Upload failed');
             } finally {
               setUploading(false);
             }

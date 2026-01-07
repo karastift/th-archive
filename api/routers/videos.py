@@ -46,6 +46,7 @@ class VideoResponse(BaseModel):
     title: str
     description: Optional[str]
     filename: str
+    preview_filename: Optional[str] = None
     created_at: datetime
     views: int
     author: str
@@ -62,6 +63,7 @@ class VideoUpdate(BaseModel):
 @router.post("/upload", response_model=VideoResponse, status_code=status.HTTP_201_CREATED)
 async def upload_video(
     file: UploadFile = File(...),
+    preview: Optional[UploadFile] = File(None),
     title: str = Form(...),
     description: Optional[str] = Form(None),
     user_id: int = Form(...),
@@ -103,31 +105,56 @@ async def upload_video(
     unique_filename = f"{uuid.uuid4()}.{file_extension}"
     file_path = os.path.join(UPLOAD_DIR, unique_filename)
     
+    preview_path = None
+    preview_unique_filename = None
     try:
         # Save file locally
         async with aiofiles.open(file_path, 'wb') as f:
             content = await file.read()
             await f.write(content)
-        
+
+        # Save preview file locally (similar to video file)
+        if preview and getattr(preview, 'filename', None):
+            preview_extension = preview.filename.split(".")[-1]
+            preview_unique_filename = f"{uuid.uuid4()}.{preview_extension}"
+            preview_path = os.path.join(UPLOAD_DIR, preview_unique_filename)
+            async with aiofiles.open(preview_path, 'wb') as pf:
+                pcontent = await preview.read()
+                await pf.write(pcontent)
+
         # Create video record
         new_video = Video(
             user_id=user_id,
             title=title,
             description=description,
-            filename=unique_filename
+            filename=unique_filename,
+            preview_filename=preview_unique_filename
         )
         db.add(new_video)
         db.commit()
         db.refresh(new_video)
         
         logger.info(f"Video uploaded: {new_video.id} - {title}")
-        return new_video
+        # Return a dict so `author` and `preview_filename` are included
+        return {
+            "id": new_video.id,
+            "user_id": new_video.user_id,
+            "title": new_video.title,
+            "description": new_video.description,
+            "filename": new_video.filename,
+            "preview_filename": new_video.preview_filename,
+            "created_at": new_video.created_at,
+            "views": new_video.views,
+            "author": user.username
+        }
         
     except Exception as e:
         logger.error(f"Error uploading video: {str(e)}")
         # Clean up file if database operation fails
         if os.path.exists(file_path):
             os.remove(file_path)
+        if preview_path and os.path.exists(preview_path):
+            os.remove(preview_path)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to upload video"
@@ -157,6 +184,7 @@ def get_videos(
             "title": video.title,
             "description": video.description,
             "filename": video.filename,
+            "preview_filename": video.preview_filename,
             "created_at": video.created_at,
             "views": video.views,
             "author": video.user.username
@@ -182,6 +210,7 @@ def get_video(video_id: int, db: Session = Depends(get_db)):
         "title": video.title,
         "description": video.description,
         "filename": video.filename,
+        "preview_filename": video.preview_filename,
         "created_at": video.created_at,
         "views": video.views,
         "author": video.user.username
