@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+import uvicorn
 from contextlib import asynccontextmanager
 import logging
 
@@ -67,3 +68,12 @@ async def root():
 async def health_check():
     """Health check endpoint"""
     return {"status": "healthy"}
+
+
+if __name__ == "__main__":
+    uvicorn.run(
+        "app.main:app",
+        port=8000,
+        log_level="debug",
+        reload=False,
+    )

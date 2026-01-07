@@ -11,7 +11,7 @@ class Video(Base):
     title = Column(String(255))
     description = Column(Text)
     filename = Column(String(255))
-    preview_filename = Column(String(255), nullable=True)
+    thumbnail = Column(String(255), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
     views = Column(Integer, default=0)
 

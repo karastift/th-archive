@@ -92,7 +92,7 @@ async def upload_video(
             title=metadata.title,
             description=metadata.description,
             filename=unique_filename,
-            preview_filename=preview_unique_filename,
+            thumbnail=preview_unique_filename,
         )
         db.add(new_video)
         db.commit()
@@ -106,7 +106,6 @@ async def upload_video(
             title=new_video.title,
             description=new_video.description,
             filename=new_video.filename,
-            preview_filename=new_video.preview_filename,
             created_at=new_video.created_at,
             views=new_video.views,
             author=UserPublic(id=user.id, username=user.username),
@@ -148,7 +147,6 @@ def get_videos(
             title=video.title,
             description=video.description,
             filename=video.filename,
-            preview_filename=video.preview_filename,
             created_at=video.created_at,
             views=video.views,
             author=UserPublic(id=video.user.id, username=video.user.username),
@@ -174,7 +172,6 @@ def get_video(video_id: int, db: Session = Depends(get_db)):
         title=video.title,
         description=video.description,
         filename=video.filename,
-        preview_filename=video.preview_filename,
         created_at=video.created_at,
         views=video.views,
         author=UserPublic(id=video.user.id, username=video.user.username),
@@ -216,6 +213,42 @@ async def stream_video(video_id: int, request: Request, db: Session = Depends(ge
     )
 
 
+@router.get("/{video_id}/thumbnail")
+async def get_video_thumbnail(video_id: int, db: Session = Depends(get_db)):
+
+    video = db.query(Video).filter(Video.id == video_id).first()
+
+    if not video:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Video not found",
+        )
+
+    if not video.thumbnail:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Thumbnail not available",
+        )
+
+    # Ensure we only use the basename to avoid any path traversal
+    thumb_name = os.path.basename(video.thumbnail)
+    file_path = os.path.join(UPLOAD_DIR, thumb_name)
+
+    if not os.path.exists(file_path):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Thumbnail file not found",
+        )
+
+    media_type = mimetypes.guess_type(file_path)[0] or "application/octet-stream"
+    headers = {
+        "Content-Disposition": f'inline; filename="{thumb_name}"',
+        # Cache for 1 day; adjust or move to CDN in prod
+        "Cache-Control": "public, max-age=86400, immutable",
+    }
+    return FileResponse(file_path, media_type=media_type, headers=headers)
+
+
 @router.patch("/{video_id}", response_model=VideoResponse)
 def update_video(
     video_id: int,
@@ -244,7 +277,6 @@ def update_video(
         title=video.title,
         description=video.description,
         filename=video.filename,
-        preview_filename=video.preview_filename,
         created_at=video.created_at,
         views=video.views,
         author=UserPublic(id=video.user.id, username=video.user.username),
@@ -267,9 +299,9 @@ def delete_video(video_id: int, db: Session = Depends(get_db)):
         if os.path.exists(file_path):
             os.remove(file_path)
 
-        # Delete preview file if present
-        if video.preview_filename:
-            preview_path = os.path.join(UPLOAD_DIR, video.preview_filename)
+        # Delete thumbnail file if present
+        if video.thumbnail:
+            preview_path = os.path.join(UPLOAD_DIR, video.thumbnail)
             if os.path.exists(preview_path):
                 os.remove(preview_path)
 

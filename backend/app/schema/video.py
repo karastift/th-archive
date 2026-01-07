@@ -32,7 +32,6 @@ class VideoResponse(BaseModel):
     title: str
     description: Optional[str] = None
     filename: str
-    preview_filename: Optional[str] = None
     created_at: datetime
     views: int
     author: UserPublic
