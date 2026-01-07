@@ -4,17 +4,19 @@ import { Video } from '../types';
 import { Navbar } from '../components/Navbar';
 import { useRouter } from 'next/router';
 import { fetchUserVideos, getThumbnailUrl } from '../lib/api';
+import { useUserSession } from '../lib/session';
 
 export default function ProfilePage() {
   const [userVideos, setUserVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
-  const userId = 1;
+  const { user } = useUserSession();
 
   useEffect(() => {
     const getUserVideos = async () => {
       try {
-        const data = await fetchUserVideos(userId);
+        if (!user?.id) return;
+        const data = await fetchUserVideos(user.id);
         const mapped = data.map((v: any) => {
           const authorName = typeof v.author === 'string'
             ? v.author
@@ -39,7 +41,7 @@ export default function ProfilePage() {
       }
     };
     getUserVideos();
-  }, []);
+  }, [user?.id]);
 
   const handleVideoClick = (videoId: number) => {
     router.push(`/${videoId}`);
@@ -70,6 +72,8 @@ export default function ProfilePage() {
         <h3 className="text-xl font-bold text-gray-900 mb-4">Your Videos</h3>
         {loading ? (
           <div className="text-gray-600">Loading videos...</div>
+        ) : !user?.id ? (
+          <div className="text-gray-600">Please select a user from the top-right to view your videos.</div>
         ) : userVideos.length === 0 ? (
           <div className="text-gray-600">No videos yet</div>
         ) : (

@@ -1,10 +1,11 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Upload } from 'lucide-react';
 import { useRouter } from 'next/router';
 import toast from 'react-hot-toast';
 import { Navbar } from '../components/Navbar';
-import { uploadVideo } from '../lib/api';
+import { uploadVideo, fetchCourses, type CourseResponse } from '../lib/api';
+import { useUserSession } from '../lib/session';
 
 export default function UploadPage() {
   const router = useRouter();
@@ -15,6 +16,21 @@ export default function UploadPage() {
   const [description, setDescription] = useState<string>('');
   const [previewFile, setPreviewFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState<boolean>(false);
+  const [courses, setCourses] = useState<CourseResponse[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState<number | ''>('');
+  const { user } = useUserSession();
+
+  useEffect(() => {
+    // Reset course selection when user changes
+    setSelectedCourseId('');
+    // If a user is selected, filter courses by that professor; otherwise fetch all
+    fetchCourses(user?.id)
+      .then(setCourses)
+      .catch((err) => {
+        console.error('Failed to load courses', err);
+        toast.error('Failed to load courses');
+      });
+  }, [user?.id]);
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
@@ -29,6 +45,24 @@ export default function UploadPage() {
       <div className="mt-4 bg-white rounded-lg p-6 shadow">
         <h3 className="text-gray-900 font-semibold mb-4">Video Details</h3>
         <div className="space-y-4">
+          <div>
+            <label className="text-gray-700 block mb-2">Course</label>
+            <select
+              value={selectedCourseId}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSelectedCourseId(val ? Number(val) : '');
+              }}
+              className="w-full bg-gray-100 text-gray-900 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Select a course</option>
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
           <div>
             <label className="text-gray-700 block mb-2">Title</label>
             <input 
@@ -106,9 +140,16 @@ export default function UploadPage() {
           onChange={async (e) => {
             const files = e.target.files;
             if (!files || files.length === 0) return;
+            if (!selectedCourseId) {
+              toast.error('Please select a course first');
+              return;
+            }
+            if (!user?.id) {
+              toast.error('Please select a user to upload');
+              return;
+            }
             setUploading(true);
 
-            const userId = 1;
             try {
               for (let i = 0; i < files.length; i++) {
                 const file = files[i];
@@ -116,7 +157,8 @@ export default function UploadPage() {
                 formData.append('file', file);
                 formData.append('title', title || file.name);
                 formData.append('description', description || '');
-                formData.append('user_id', userId.toString());
+                formData.append('user_id', user.id.toString());
+                formData.append('course_id', selectedCourseId.toString());
                 if (previewFile) {
                   formData.append('preview', previewFile);
                 }

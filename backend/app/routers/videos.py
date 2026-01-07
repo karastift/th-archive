@@ -72,6 +72,7 @@ async def upload_video(
         # Create video record in DB
         new_video = Video(
             user_id=metadata.user_id,
+            course_id=metadata.course_id,
             title=metadata.title,
             description=metadata.description,
             filename=video_key,
@@ -86,6 +87,7 @@ async def upload_video(
         return VideoResponse(
             id=new_video.id,
             user_id=new_video.user_id,
+            course_id=new_video.course_id,
             title=new_video.title,
             description=new_video.description,
             filename=new_video.filename,
@@ -104,27 +106,27 @@ def get_videos(
     skip: int = 0,
     limit: int = 100,
     user_id: Optional[int] = None,
+    course_id: Optional[int] = None,
     db: Session = Depends(get_db)
 ):
     """Get list of videos, optionally filtered by user"""
     query = db.query(Video)
-    
     if user_id:
         query = query.filter(Video.user_id == user_id)
-    
+    if course_id:
+        query = query.filter(Video.course_id == course_id)
     videos = query.order_by(Video.created_at.desc()).offset(skip).limit(limit).all()
-
-    # Map to the same format as get_video
     return [
         VideoResponse(
             id=video.id,
             user_id=video.user_id,
+            course_id=video.course_id,
             title=video.title,
             description=video.description,
             filename=video.filename,
             created_at=video.created_at,
             views=video.views,
-            author=UserPublic(id=video.user.id, username=video.user.username),
+            author=UserPublic(id=video.user.id, username=video.user.username, role=video.user.role),
         )
         for video in videos
     ]

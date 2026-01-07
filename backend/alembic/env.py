@@ -12,7 +12,7 @@ load_dotenv()
 from app.core.database import Base
 
 # Ensure all model modules are imported
-from app.models import user, video, reaction  # noqa: F401
+from app.models import user, video, reaction, course  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -1,4 +1,4 @@
-// Centralized API functions for video-related endpoints
+// Centralized API functions for video- and course-related endpoints
 
 export interface VideoResponse {
   id: number;
@@ -13,6 +13,18 @@ export interface VideoResponse {
 }
 const API_BASE_URL = 'http://localhost:8000';
 const VIDEOS_BASE = `${API_BASE_URL}/api/videos`;
+const COURSES_BASE = `${API_BASE_URL}/api/courses`;
+const USERS_BASE = `${API_BASE_URL}/api/users`;
+
+export interface CourseResponse {
+  id: number;
+  name: string;
+  description?: string | null;
+  professor: {
+    id: number;
+    username: string;
+  };
+}
 
 export async function fetchAllVideos(): Promise<VideoResponse[]> {
   const response = await fetch(`${VIDEOS_BASE}/`);
@@ -43,4 +55,37 @@ export async function uploadVideo(formData: FormData): Promise<VideoResponse> {
 
 export function getThumbnailUrl(videoId: number) {
   return `${VIDEOS_BASE}/${videoId}/thumbnail`;
+}
+
+export async function fetchCourses(professorId?: number): Promise<CourseResponse[]> {
+  const url = professorId
+    ? `${COURSES_BASE}/?professor_id=${encodeURIComponent(professorId)}`
+    : `${COURSES_BASE}/`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Failed to fetch courses');
+  return response.json();
+}
+
+export interface UserResponse {
+  id: number;
+  username: string;
+  role: string;
+}
+
+export async function fetchUsers(): Promise<UserResponse[]> {
+  const response = await fetch(`${USERS_BASE}/`);
+  if (!response.ok) throw new Error('Failed to fetch users');
+  return response.json();
+}
+
+export async function createUser(input: { username: string; role: 'student' | 'professor' }): Promise<UserResponse> {
+  const response = await fetch(`${USERS_BASE}/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) throw new Error('Failed to create user');
+  return response.json();
 }

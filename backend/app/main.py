@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 import logging
 
 from app.core.storage import create_bucket_if_not_exists
-from app.routers import videos, users, reactions
+from app.routers import courses, videos, users, reactions
 from app.core.config import settings
 
 
@@ -39,6 +39,7 @@ app.add_middleware(
 
 # Include routers
 app.include_router(users.router, prefix="/api/users", tags=["Users"])
+app.include_router(courses.router, prefix="/api/courses", tags=["Courses"])
 app.include_router(videos.router, prefix="/api/videos", tags=["Videos"])
 app.include_router(reactions.router, prefix="/api/reactions", tags=["Reactions"])
 
