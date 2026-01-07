@@ -1,20 +1,12 @@
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-import os
-from dotenv import load_dotenv
+from app.core.config import settings
 
-# Load environment variables
-load_dotenv()
-
-# Database URL from environment variable
-DATABASE_URL = os.getenv(
-    "DATABASE_URL"
-)
 
 # Create SQLAlchemy engine
 engine = create_engine(
-    DATABASE_URL,
+    settings.DATABASE_URL,
     echo=True,  # Set to False in production
     pool_pre_ping=True,  # Verify connections before using them
     pool_size=10,
@@ -28,17 +20,6 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 
-# Dependency for FastAPI routes
-def get_db():
-    """
-    Database session dependency for FastAPI routes.
-    Usage: db: Session = Depends(get_db)
-    """
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 # Function to create all tables

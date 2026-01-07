@@ -9,7 +9,7 @@ from datetime import datetime
 import os
 import aiofiles
 
-from database import get_db
+from app.core.database import get_db
 from models.video import Video
 from models.user import User
 from pydantic import BaseModel

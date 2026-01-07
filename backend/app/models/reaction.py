@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, Boolean, ForeignKey, DateTime, func, UniqueConstraint
 from sqlalchemy.orm import relationship
-from database import Base
+from app.core.database import Base
 
 
 class VideoReaction(Base):

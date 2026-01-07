@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 import logging
 
-from database import get_db
+from app.core.database import get_db
 from models.user import User
 from pydantic import BaseModel
 

@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 import logging
 
-from database import get_db
+from app.core.database import get_db
 from models.reaction import VideoReaction
 from models.video import Video
 from models.user import User

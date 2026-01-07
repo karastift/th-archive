@@ -6,10 +6,7 @@ import logging
 # Import routers in a way that works whether this module is executed
 # from the repo root or from the `api/` folder. This avoids import issues
 # that can lead to routers not being registered and returning 404s.
-try:
-    from routers import videos, users, reactions
-except Exception:
-    from api.routers import videos, users, reactions
+from app.routers import videos, users, reactions
 
 
 @asynccontextmanager
@@ -70,14 +67,3 @@ async def root():
 async def health_check():
     """Health check endpoint"""
     return {"status": "healthy"}
-
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(
-        "main:app",
-        host="0.0.0.0",
-        port=8000,
-        reload=True,
-        log_level="info"
-    )
