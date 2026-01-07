@@ -3,6 +3,24 @@
 ## Prerequisites
 - `uv` (for dependency management): https://docs.astral.sh/uv/
 - PostgreSQL 16+ (local or via Docker)
+- Docker
+
+## Start Postgres & Minio with Docker Compose
+
+To start both Postgres and Minio using the provided Docker Compose file:
+
+1. Start the services using the docker compose inside of the `db/` directory:
+   ```bash
+   docker compose up -d
+   ```
+   This will launch both Postgres (on port 5432) and Minio (on ports 9000 and 9001).
+
+2. To stop the services:
+   ```bash
+   docker compose down
+   ```
+
+You can configure your `.env` and backend settings to connect to these services as needed.
 
 ## Quick Setup
 1. From the folder (backend) root:
