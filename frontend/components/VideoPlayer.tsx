@@ -13,7 +13,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ video }) => {
   const [progress, setProgress] = useState(0);
   const [volume, setVolume] = useState(100);
   const [showControls, setShowControls] = useState(true);
+  const [videoError, setVideoError] = useState<string | null>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
@@ -54,6 +56,52 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ video }) => {
     return () => clearInterval(interval);
   }, [isPlaying, progress]);
 
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+
+    const handleError = () => {
+      const code = el.error?.code;
+      if (code === 1) {
+        // MEDIA_ERR_ABORTED: user-initiated seek/abort — ignore
+        return;
+      }
+      setVideoError('Playback error. Please try again.');
+    };
+
+    const handlePlayPromise = () => {
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.catch(err => {
+          if (err?.name === 'AbortError') return; // benign
+          // Do not surface autoplay-related NotAllowedError as fatal
+          if (err?.name === 'NotAllowedError') return;
+          setVideoError('Playback error. Please click play to retry.');
+        });
+      }
+    };
+
+    el.addEventListener('error', handleError);
+    el.addEventListener('canplay', handlePlayPromise, { once: true });
+    return () => {
+      el.removeEventListener('error', handleError);
+      el.removeEventListener('canplay', handlePlayPromise);
+    };
+  }, [video.id]);
+
+  // Suppress dev overlay for benign media AbortError from rapid seeking
+  useEffect(() => {
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      const reason: any = event.reason;
+      const msg = String(reason?.message || '');
+      if ((reason?.name === 'AbortError' || reason?.code === 20) && msg.includes('media resource')) {
+        event.preventDefault();
+      }
+    };
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+    return () => window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+  }, []);
+
   const guessMimeType = (filename?: string) => {
     if (!filename) return undefined;
     const lower = filename.toLowerCase();
@@ -66,7 +114,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ video }) => {
 
   return (
     <div className="relative bg-white rounded-lg shadow overflow-hidden group" onMouseMove={handleMouseMove}>
-      <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+      <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center relative">
         {video?.streamUrl ? (
           <video
             key={video.id}
@@ -76,14 +124,42 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ video }) => {
             crossOrigin="anonymous"
             poster={getThumbnailUrl(video.id)}
             className="w-full h-full object-contain bg-black"
+            ref={videoRef}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            onError={(e) => {
+              const el = e.currentTarget as HTMLVideoElement;
+              const code = el.error?.code;
+              // 1 = MEDIA_ERR_ABORTED (user initiated) — ignore
+              if (code === 1) return;
+              setVideoError('Playback error. Please try again.');
+            }}
+            onAbort={() => {
+              // Ignore user-initiated aborts during rapid seeking
+              // Do not surface as an application error
+            }}
           >
-            <source src={video.streamUrl} type={guessMimeType(video.filename)} />
+            <source 
+              src={video.streamUrl} 
+              type={guessMimeType(video.filename)} 
+              onError={(e) => {
+                // Some browsers fire error on <source>; rely on <video> for details
+                // Do not throw; let <video> onError handle non-abort errors
+              }}
+            />
           </video>
         ) : (
           <div className="text-center">
             <div className="text-gray-600 mb-4">Video Preview</div>
             <div className="text-6xl text-gray-400 mb-2">▶</div>
             <div className="text-gray-700">{video?.title || "Sample Video"}</div>
+          </div>
+        )}
+        {videoError && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="bg-black/60 text-white px-4 py-2 rounded">
+              {videoError}
+            </div>
           </div>
         )}
       </div>
