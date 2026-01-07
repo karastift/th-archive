@@ -32,6 +32,7 @@ async def upload_video(
     db: Session = Depends(get_db),
 ):
     """Upload a video file"""
+
     # Log incoming request details to help debug client errors (404/400)
     try:
         logger.info(
@@ -40,8 +41,10 @@ async def upload_video(
         )
     except Exception as e:
         logger.warning(f"Failed to log upload request details: {e}")
+
     # Verify user exists; do not create implicitly
     user = db.query(User).filter(User.id == metadata.user_id).first()
+
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -58,13 +61,16 @@ async def upload_video(
     # Generate unique filename
     original_name = file.filename or ""
     file_extension = Path(original_name).suffix.lstrip(".")
+
     if not file_extension:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Video file must have an extension")
+
     unique_filename = f"{uuid.uuid4()}.{file_extension}"
     file_path = os.path.join(UPLOAD_DIR, unique_filename)
     
     preview_path = None
     preview_unique_filename = None
+    
     try:
         # Save file locally in chunks to avoid high memory usage
         async with aiofiles.open(file_path, 'wb') as f:
@@ -99,6 +105,7 @@ async def upload_video(
         db.refresh(new_video)
         
         logger.info(f"Video uploaded: {new_video.id} - {metadata.title}")
+
         # Return response payload (embed author)
         return VideoResponse(
             id=new_video.id,
@@ -166,6 +173,7 @@ def get_video(video_id: int, db: Session = Depends(get_db)):
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Video not found"
         )
+
     return VideoResponse(
         id=video.id,
         user_id=video.user.id,
@@ -181,7 +189,9 @@ def get_video(video_id: int, db: Session = Depends(get_db)):
 @router.get("/{video_id}/stream")
 async def stream_video(video_id: int, request: Request, db: Session = Depends(get_db)):
     """Stream video content"""
+
     video = db.query(Video).filter(Video.id == video_id).first()
+
     if not video:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -189,6 +199,7 @@ async def stream_video(video_id: int, request: Request, db: Session = Depends(ge
         )
     
     file_path = os.path.join(UPLOAD_DIR, video.filename)
+    
     if not os.path.exists(file_path):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -256,7 +267,9 @@ def update_video(
     db: Session = Depends(get_db)
 ):
     """Update video metadata"""
+
     video = db.query(Video).filter(Video.id == video_id).first()
+
     if not video:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -270,7 +283,9 @@ def update_video(
     
     db.commit()
     db.refresh(video)
+
     logger.info(f"Video updated: {video_id}")
+
     return VideoResponse(
         id=video.id,
         user_id=video.user.id,
@@ -308,7 +323,9 @@ def delete_video(video_id: int, db: Session = Depends(get_db)):
         # Delete from database
         db.delete(video)
         db.commit()
+
         logger.info(f"Video deleted: {video_id}")
+
         return None
 
     except Exception as e:
