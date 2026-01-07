@@ -1,23 +1,24 @@
+from pathlib import Path
+import uuid
 import boto3
 from botocore.client import Config
+from botocore.client import ClientError
 
 from app.core.config import settings
-
-def get_s3_client():
-
-    s3_client = boto3.client(
-        "s3",
-        endpoint_url=settings.MINIO_ENDPOINT,
-        aws_access_key_id=settings.MINIO_ACCESS_KEY,
-        aws_secret_access_key=settings.MINIO_SECRET_KEY,
-        region_name="us-east-1",
-        config=Config(signature_version="s3v4")
-    )
-
-    return s3_client
+from app.exceptions.file_errors import ObjectNotFoundException, UnsupportedFormatException
 
 
-def create_bucket_if_not_exists(s3_client, bucket_name: str):
+s3_client = boto3.client(
+    "s3",
+    endpoint_url=settings.MINIO_ENDPOINT,
+    aws_access_key_id=settings.MINIO_ACCESS_KEY,
+    aws_secret_access_key=settings.MINIO_SECRET_KEY,
+    region_name="us-east-1",
+    config=Config(signature_version="s3v4")
+)
+
+
+def create_bucket_if_not_exists(bucket_name: str):
 
     existing_buckets = [b["Name"] for b in s3_client.list_buckets()["Buckets"]]
 
@@ -25,7 +26,15 @@ def create_bucket_if_not_exists(s3_client, bucket_name: str):
         s3_client.create_bucket(Bucket=bucket_name)
 
 
-def iter_s3_file(s3_client, bucket: str, key: str, start: int, end: int, chunk_size: int = 1024*1024):
+def get_file_size(bucket: str, key: str):
+    """Can throw ClientError"""
+
+    obj_head = s3_client.head_object(Bucket=bucket, Key=key)
+
+    return obj_head["ContentLength"]
+
+
+def iter_s3_file(bucket: str, key: str, start: int, end: int, chunk_size: int = 1024*1024):
     bytes_remaining = end - start + 1
     while bytes_remaining > 0:
         chunk_end = start + min(chunk_size, bytes_remaining) - 1
@@ -36,4 +45,26 @@ def iter_s3_file(s3_client, bucket: str, key: str, start: int, end: int, chunk_s
         start += len(data)
 
 
-s3_client = get_s3_client()
+def delete_from_bucket(bucket: str, key: str):
+    try:
+        s3_client.delete_object(Bucket=bucket, Key=key)
+
+    except ClientError as e:
+
+        error_code = e.response['Error']['Code']
+
+        if error_code != "NoSuchKey":
+            raise ObjectNotFoundException(bucket, key)
+        
+        raise e
+
+
+def generate_filename(file_name = "") -> str:
+
+    extension = Path(file_name.filename or "").suffix.lstrip(".")
+
+    if not extension:
+        raise UnsupportedFormatException(file_name)
+
+    return f"{uuid.uuid4()}.{extension}"
+

@@ -4,7 +4,7 @@ import uvicorn
 from contextlib import asynccontextmanager
 import logging
 
-from app.core.storage import s3_client, create_bucket_if_not_exists
+from app.core.storage import create_bucket_if_not_exists
 from app.routers import videos, users, reactions
 from app.core.config import settings
 
@@ -12,8 +12,8 @@ from app.core.config import settings
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    create_bucket_if_not_exists(s3_client, settings.MINIO_BUCKET_VIDEOS)
-    create_bucket_if_not_exists(s3_client, settings.MINIO_BUCKET_THUMBNAILS)
+    create_bucket_if_not_exists(settings.MINIO_BUCKET_VIDEOS)
+    create_bucket_if_not_exists(settings.MINIO_BUCKET_THUMBNAILS)
     yield
 
 

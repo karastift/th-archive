@@ -12,7 +12,8 @@ import re
 from botocore.exceptions import ClientError
 
 from app.core.config import settings
-from app.core.storage import s3_client, iter_s3_file
+from app.core.storage import delete_from_bucket, generate_filename, get_file_size, s3_client, iter_s3_file
+from app.exceptions.file_errors import ObjectNotFoundException, UnsupportedFormatException
 from app.utils.deps import get_db
 from app.models.video import Video
 from app.models.user import User
@@ -23,113 +24,8 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-# Local storage directory for videos — use repository-level `uploads/`
-REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-UPLOAD_DIR = os.path.join(REPO_ROOT, "uploads")
-os.makedirs(UPLOAD_DIR, exist_ok=True)
-
-# @router.post("/upload", response_model=VideoResponse, status_code=status.HTTP_201_CREATED)
-# async def upload_video(
-#     file: UploadFile = File(...),
-#     preview: Optional[UploadFile] = File(None),
-#     metadata: VideoCreate = Depends(video_create_form),
-#     db: Session = Depends(get_db),
-# ):
-#     """Upload a video file"""
-
-#     # Log incoming request details to help debug client errors (404/400)
-#     logger.info(
-#         f"Upload request: title={metadata.title!r} filename={getattr(file, 'filename', None)!r} "
-#         f"content_type={getattr(file, 'content_type', None)!r} user_id={metadata.user_id}"
-#     )
-
-#     # Verify user exists; do not create implicitly
-#     user = db.query(User).filter(User.id == metadata.user_id).first()
-
-#     if not user:
-#         raise HTTPException(
-#             status_code=status.HTTP_404_NOT_FOUND,
-#             detail="User not found"
-#         )
-    
-#     # Validate file type
-#     if not file.content_type or not file.content_type.startswith("video/"):
-#         raise HTTPException(
-#             status_code=status.HTTP_400_BAD_REQUEST,
-#             detail="File must be a video"
-#         )
-    
-#     # Generate unique filename
-#     original_name = file.filename or ""
-#     file_extension = Path(original_name).suffix.lstrip(".")
-
-#     if not file_extension:
-#         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Video file must have an extension")
-
-#     unique_filename = f"{uuid.uuid4()}.{file_extension}"
-#     file_path = os.path.join(UPLOAD_DIR, unique_filename)
-    
-#     preview_path = None
-#     preview_unique_filename = None
-    
-#     try:
-#         # Save file locally in chunks to avoid high memory usage
-#         async with aiofiles.open(file_path, 'wb') as f:
-#             while True:
-#                 chunk = await file.read(1024 * 1024)
-#                 if not chunk:
-#                     break
-#                 await f.write(chunk)
-
-#         # Save preview file locally (similar to video file)
-#         if preview and getattr(preview, 'filename', None):
-#             preview_extension = Path(preview.filename).suffix.lstrip(".")
-#             preview_unique_filename = f"{uuid.uuid4()}.{preview_extension}"
-#             preview_path = os.path.join(UPLOAD_DIR, preview_unique_filename)
-#             async with aiofiles.open(preview_path, 'wb') as pf:
-#                 while True:
-#                     pchunk = await preview.read(256 * 1024)
-#                     if not pchunk:
-#                         break
-#                     await pf.write(pchunk)
-
-#         # Create video record
-#         new_video = Video(
-#             user_id=metadata.user_id,
-#             title=metadata.title,
-#             description=metadata.description,
-#             filename=unique_filename,
-#             thumbnail=preview_unique_filename,
-#         )
-#         db.add(new_video)
-#         db.commit()
-#         db.refresh(new_video)
-        
-#         logger.info(f"Video uploaded: {new_video.id} - {metadata.title}")
-
-#         # Return response payload (embed author)
-#         return VideoResponse(
-#             id=new_video.id,
-#             user_id=new_video.user_id,
-#             title=new_video.title,
-#             description=new_video.description,
-#             filename=new_video.filename,
-#             created_at=new_video.created_at,
-#             views=new_video.views,
-#             author=UserPublic(id=user.id, username=user.username),
-#         )
-        
-#     except Exception as e:
-#         logger.error(f"Error uploading video: {str(e)}")
-#         # Clean up file if database operation fails
-#         if os.path.exists(file_path):
-#             os.remove(file_path)
-#         if preview_path and os.path.exists(preview_path):
-#             os.remove(preview_path)
-#         raise HTTPException(
-#             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-#             detail="Failed to upload video"
-#         )
+VIDEO_BUCKET = settings.MINIO_BUCKET_VIDEOS
+THUMBNAIL_BUCKET = settings.MINIO_BUCKET_VIDEOS
 
 
 @router.post("/upload", response_model=VideoResponse, status_code=status.HTTP_201_CREATED)
@@ -140,9 +36,6 @@ async def upload_video(
     db: Session = Depends(get_db),
 ):
     """Upload a video file to S3"""
-
-    VIDEO_BUCKET = settings.MINIO_BUCKET_VIDEOS
-    THUMBNAIL_BUCKET = settings.MINIO_BUCKET_THUMBNAILS
 
     logger.info(
         f"Upload request: title={metadata.title!r} filename={getattr(file, 'filename', None)!r} "
@@ -158,18 +51,16 @@ async def upload_video(
     if not file.content_type or not file.content_type.startswith("video/"):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File must be a video")
 
-    # Generate unique filenames
-    def generate_filename(upload_file: UploadFile) -> str:
-        extension = Path(upload_file.filename or "").suffix.lstrip(".")
-        if not extension:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File must have an extension")
-        return f"{uuid.uuid4()}.{extension}"
+    try:
+        video_key = generate_filename(file)
+        preview_key = generate_filename(preview) if preview else None
 
-    video_key = generate_filename(file)
-    preview_key = generate_filename(preview) if preview else None
+    except UnsupportedFormatException:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File must have an extension")
 
     try:
-        # Upload video to S3 in chunks
+        # Upload video to S3 chunks
+        # TODO: Can be blocking with large files, but since we are showcasing loadbalancing it should be aright
         s3_client.upload_fileobj(file.file, VIDEO_BUCKET, video_key)
         logger.info(f"Video uploaded to S3: {video_key}")
 
@@ -239,7 +130,6 @@ def get_videos(
     ]
 
 
-
 @router.get("/{video_id}", response_model=VideoResponse)
 def get_video(video_id: int, db: Session = Depends(get_db)):
     """Get video by ID"""
@@ -263,99 +153,6 @@ def get_video(video_id: int, db: Session = Depends(get_db)):
     )
 
 
-# @router.get("/{video_id}/stream")
-# async def stream_video(video_id: int, request: Request, db: Session = Depends(get_db)):
-#     """Stream video content"""
-
-#     video = db.query(Video).filter(Video.id == video_id).first()
-
-#     if not video:
-#         raise HTTPException(
-#             status_code=status.HTTP_404_NOT_FOUND,
-#             detail="Video not found"
-#         )
-    
-#     file_path = os.path.join(UPLOAD_DIR, video.filename)
-    
-#     if not os.path.exists(file_path):
-#         raise HTTPException(
-#             status_code=status.HTTP_404_NOT_FOUND,
-#             detail="Video file not found"
-#         )
-    
-#     # Increment view count for GET only (skip HEAD)
-#     if request.method == "GET":
-#         video.views += 1
-#         db.commit()
-    
-#     # Try to guess the mime type from the filename; fall back to octet-stream
-#     media_type = mimetypes.guess_type(file_path)[0] or "application/octet-stream"
-
-#     range_header = request.headers.get("range")
-
-#     if range_header:
-
-#         file_size = os.path.getsize(file_path)
-#         m = re.match(r"bytes=(\d+)-(\d*)", range_header)
-
-#         if not m:
-#             raise HTTPException(
-#                 status_code=status.HTTP_416_REQUESTED_RANGE_NOT_SATISFIABLE,
-#                 detail="Invalid Range header",
-#             )
-
-#         start = int(m.group(1))
-#         end_str = m.group(2)
-#         end = int(end_str) if end_str else file_size - 1
-
-#         # Validate and normalize range
-#         if start >= file_size or end < start:
-#             raise HTTPException(
-#                 status_code=status.HTTP_416_REQUESTED_RANGE_NOT_SATISFIABLE,
-#                 detail="Requested range not satisfiable",
-#             )
-
-#         end = min(end, file_size - 1)
-#         content_length = end - start + 1
-
-#         def iter_file(path: str, start_pos: int, end_pos: int, chunk_size: int = 1024 * 1024):
-
-#             with open(path, "rb") as f:
-
-#                 f.seek(start_pos)
-#                 bytes_remaining = end_pos - start_pos + 1
-
-#                 while bytes_remaining > 0:
-
-#                     read_size = min(chunk_size, bytes_remaining)
-#                     data = f.read(read_size)
-
-#                     if not data:
-#                         break
-
-#                     bytes_remaining -= len(data)
-
-#                     yield data
-
-#         headers = {
-#             "Content-Range": f"bytes {start}-{end}/{file_size}",
-#             "Accept-Ranges": "bytes",
-#             "Content-Length": str(content_length),
-#             "Content-Disposition": f'inline; filename="{video.filename}"',
-#         }
-#         return StreamingResponse(
-#             iter_file(file_path, start, end),
-#             media_type=media_type,
-#             status_code=status.HTTP_206_PARTIAL_CONTENT,
-#             headers=headers,
-#         )
-#     else:
-#         raise HTTPException(
-#             status_code=status.HTTP_400_BAD_REQUEST,
-#             detail="Provide a range header"
-#         )
-
-
 @router.get("/{video_id}/stream")
 async def stream_video_s3(video_id: int, request: Request, db: Session = Depends(get_db)):
 
@@ -363,19 +160,18 @@ async def stream_video_s3(video_id: int, request: Request, db: Session = Depends
     if not video:
         raise HTTPException(status_code=404, detail="Video not found")
 
-    bucket = settings.MINIO_BUCKET_VIDEOS
     key = video.filename
 
     range_header = request.headers.get("range")
+
     if not range_header:
         raise HTTPException(status_code=400, detail="Provide a range header")
 
-    # Get file size from S3 metadata
+    # Get file size from S3
     try:
-        obj_head = s3_client.head_object(Bucket=bucket, Key=key)
+        file_size = get_file_size(VIDEO_BUCKET, key)
     except ClientError:
         raise HTTPException(status_code=404, detail="Video file not found")
-    file_size = obj_head["ContentLength"]
 
     m = re.match(r"bytes=(\d+)-(\d*)", range_header)
     if not m:
@@ -395,7 +191,7 @@ async def stream_video_s3(video_id: int, request: Request, db: Session = Depends
     }
 
     return StreamingResponse(
-        iter_s3_file(s3_client, bucket, key, start, end),
+        iter_s3_file(VIDEO_BUCKET, key, start, end),
         media_type="video/mp4",  # or detect dynamically
         status_code=206,
         headers=headers,
@@ -404,39 +200,36 @@ async def stream_video_s3(video_id: int, request: Request, db: Session = Depends
 
 
 @router.get("/{video_id}/thumbnail")
-async def get_video_thumbnail(video_id: int, db: Session = Depends(get_db)):
+async def get_video_thumbnail(
+    video_id: int,
+    db: Session = Depends(get_db)
+):
+    """Stream video thumbnail from S3"""
 
+    # Fetch video from DB
     video = db.query(Video).filter(Video.id == video_id).first()
-
     if not video:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Video not found",
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Video not found")
 
     if not video.thumbnail:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Thumbnail not available",
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Thumbnail not available")
+
+    # Ensure we only use basename (S3 key should already be safe)
+    thumb_key = os.path.basename(video.thumbnail)
+
+    try:
+        obj = s3_client.get_object(Bucket=THUMBNAIL_BUCKET, Key=thumb_key)
+        media_type = mimetypes.guess_type(thumb_key)[0] or "application/octet-stream"
+
+        # Stream the file directly to the client instead of saving it on disk first
+        return StreamingResponse(
+            obj['Body'],
+            media_type=media_type,
+            headers={ "Content-Disposition": f'inline; filename="{thumb_key}"' }
         )
 
-    # Ensure we only use the basename to avoid any path traversal
-    thumb_name = os.path.basename(video.thumbnail)
-    file_path = os.path.join(UPLOAD_DIR, thumb_name)
-
-    if not os.path.exists(file_path):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Thumbnail file not found",
-        )
-
-    media_type = mimetypes.guess_type(file_path)[0] or "application/octet-stream"
-    headers = {
-        "Content-Disposition": f'inline; filename="{thumb_name}"',
-        # Cache for 1 day; adjust or move to CDN in prod
-        "Cache-Control": "public, max-age=86400, immutable",
-    }
-    return FileResponse(file_path, media_type=media_type, headers=headers)
+    except ClientError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Thumbnail file not found")
 
 
 @router.patch("/{video_id}", response_model=VideoResponse)
@@ -479,37 +272,35 @@ def update_video(
 
 @router.delete("/{video_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_video(video_id: int, db: Session = Depends(get_db)):
-    """Delete video"""
+    """Delete video from S3 and database"""
+
+    # Fetch video record
     video = db.query(Video).filter(Video.id == video_id).first()
     if not video:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Video not found"
-        )
-    
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Video not found")
+
     try:
-        # Delete file from local storage
-        file_path = os.path.join(UPLOAD_DIR, video.filename)
-        if os.path.exists(file_path):
-            os.remove(file_path)
+        # Delete main video file from S3
+        delete_from_bucket(VIDEO_BUCKET, video.filename)
 
-        # Delete thumbnail file if present
-        if video.thumbnail:
-            preview_path = os.path.join(UPLOAD_DIR, video.thumbnail)
-            if os.path.exists(preview_path):
-                os.remove(preview_path)
+        logger.info(f"Deleted video from S3: {video.filename}")
 
-        # Delete from database
+        # Delete thumbnail from S3 if it exists
+        delete_from_bucket(THUMBNAIL_BUCKET, video.thumbnail)
+        logger.info(f"Deleted thumbnail from S3: {video.thumbnail}")
+
+        # Delete DB record
         db.delete(video)
         db.commit()
-
-        logger.info(f"Video deleted: {video_id}")
+        logger.info(f"Video record deleted from DB: {video_id}")
 
         return None
 
+    except ObjectNotFoundException as e:
+        logger.error(e.message + " Although video record was found and deleted in db.")
+        return None
+
     except Exception as e:
-        logger.error(f"Error deleting video {video_id}: {str(e)}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to delete video"
-        )
+
+        logger.error(f"Error deleting video from S3: {str(e)}")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to delete video.")
