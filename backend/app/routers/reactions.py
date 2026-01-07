@@ -3,10 +3,10 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 import logging
 
-from app.core.database import get_db
-from models.reaction import VideoReaction
-from models.video import Video
-from models.user import User
+from app.utils.deps import get_db
+from app.models.reaction import VideoReaction
+from app.models.video import Video
+from app.models.user import User
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)

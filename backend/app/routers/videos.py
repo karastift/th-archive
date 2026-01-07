@@ -9,9 +9,9 @@ from datetime import datetime
 import os
 import aiofiles
 
-from app.core.database import get_db
-from models.video import Video
-from models.user import User
+from app.utils.deps import get_db
+from app.models.video import Video
+from app.models.user import User
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)

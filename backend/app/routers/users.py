@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 from typing import List
 import logging
 
-from app.core.database import get_db
-from models.user import User
+from app.utils.deps import get_db
+from app.models.user import User
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
