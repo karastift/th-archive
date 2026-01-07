@@ -123,10 +123,10 @@ export default function UploadPage() {
                 if (previewFile) {
                   formData.append('preview', previewFile);
                 } else {
-                  formData.append('preview', 'preview-placeholder.jpg');
+                  // formData.append('preview', 'preview-placeholder.jpg');
                 }
 
-                const res = await fetch(`${API_BASE}/upload/`, {
+                const res = await fetch(`${API_BASE}/upload`, {
                   method: 'POST',
                   body: formData,
                 });
