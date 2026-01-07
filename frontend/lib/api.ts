@@ -44,6 +44,12 @@ export async function fetchUserVideos(userId: string | number): Promise<VideoRes
   return response.json();
 }
 
+export async function fetchCourseVideos(courseId: string | number): Promise<VideoResponse[]> {
+  const response = await fetch(`${VIDEOS_BASE}/?course_id=${courseId}`);
+  if (!response.ok) throw new Error('Failed to fetch course videos');
+  return response.json();
+}
+
 export async function uploadVideo(formData: FormData): Promise<VideoResponse> {
   const response = await fetch(`${VIDEOS_BASE}/upload`, {
     method: 'POST',
@@ -64,6 +70,34 @@ export async function fetchCourses(professorId?: number): Promise<CourseResponse
   const response = await fetch(url);
   if (!response.ok) throw new Error('Failed to fetch courses');
   return response.json();
+}
+
+export async function createCourse(input: { name: string; description?: string | null; professor_id: number }): Promise<CourseResponse> {
+  const response = await fetch(`${COURSES_BASE}/create`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) throw new Error('Failed to create course');
+  return response.json();
+}
+
+export async function fetchCourseById(courseId: number): Promise<CourseResponse | null> {
+  // Try direct endpoint first, fallback to listing
+  try {
+    const direct = await fetch(`${COURSES_BASE}/${courseId}`);
+    if (direct.ok) {
+      return direct.json();
+    }
+  } catch {}
+  try {
+    const list = await fetchCourses();
+    return list.find(c => c.id === courseId) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export interface UserResponse {

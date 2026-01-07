@@ -34,13 +34,13 @@ def list_courses(
             id=c.id,
             name=c.name,
             description=c.description,
-            professor=UserPublic(id=c.professor.id, username=c.professor.username),
+            professor=UserPublic.model_validate(c.professor),
         )
         for c in courses
     ]
 
 
-@router.post("/", response_model=CourseResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/create", response_model=CourseResponse, status_code=status.HTTP_201_CREATED)
 def create_course(payload: CourseCreate, db: Session = Depends(get_db)):
     """Create a course led by the given professor. Requires professor role."""
 
@@ -61,5 +61,5 @@ def create_course(payload: CourseCreate, db: Session = Depends(get_db)):
         id=course.id,
         name=course.name,
         description=course.description,
-        professor=UserPublic(id=professor.id, username=professor.username),
+        professor=UserPublic.model_validate(professor),
     )

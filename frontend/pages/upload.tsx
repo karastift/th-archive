@@ -51,11 +51,19 @@ export default function UploadPage() {
               value={selectedCourseId}
               onChange={(e) => {
                 const val = e.target.value;
+                if (val === '__create__') {
+                  setSelectedCourseId('');
+                  router.push('/courses/new');
+                  return;
+                }
                 setSelectedCourseId(val ? Number(val) : '');
               }}
               className="w-full bg-gray-100 text-gray-900 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">Select a course</option>
+              {user?.role === 'professor' && (
+                <option value="__create__">+ Create new course…</option>
+              )}
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}

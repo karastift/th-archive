@@ -93,7 +93,7 @@ async def upload_video(
             filename=new_video.filename,
             created_at=new_video.created_at,
             views=new_video.views,
-            author=UserPublic(id=user.id, username=user.username),
+            author=UserPublic.model_validate(user),
         )
 
     except Exception as e:
@@ -126,7 +126,7 @@ def get_videos(
             filename=video.filename,
             created_at=video.created_at,
             views=video.views,
-            author=UserPublic(id=video.user.id, username=video.user.username, role=video.user.role),
+            author=UserPublic.model_validate(video.user),
         )
         for video in videos
     ]
@@ -151,7 +151,7 @@ def get_video(video_id: int, db: Session = Depends(get_db)):
         filename=video.filename,
         created_at=video.created_at,
         views=video.views,
-        author=UserPublic(id=video.user.id, username=video.user.username),
+        author=UserPublic.model_validate(video.user),
     )
 
 
@@ -268,7 +268,7 @@ def update_video(
         filename=video.filename,
         created_at=video.created_at,
         views=video.views,
-        author=UserPublic(id=video.user.id, username=video.user.username),
+        author=UserPublic.model_validate(video.user),
     )
 
 
