@@ -4,31 +4,28 @@ import uvicorn
 from contextlib import asynccontextmanager
 import logging
 
-# Import routers in a way that works whether this module is executed
-# from the repo root or from the `api/` folder. This avoids import issues
-# that can lead to routers not being registered and returning 404s.
+from app.core.storage import s3_client, create_bucket_if_not_exists
 from app.routers import videos, users, reactions
+from app.core.config import settings
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Handle startup and shutdown events"""
-    # Startup
-    # logger.info("Starting up Video Player API...")
+
+    create_bucket_if_not_exists(s3_client, settings.MINIO_BUCKET_VIDEOS)
+    create_bucket_if_not_exists(s3_client, settings.MINIO_BUCKET_THUMBNAILS)
     yield
-    # Shutdown
-    # logger.info("Shutting down Video Player API...")
 
 
 # Initialize FastAPI app
 app = FastAPI(
-    title="Video Player API",
-    description="A simple video streaming platform with user management and reactions",
+    title="TH Archiv API",
+    description="TH Wildau Lecture Archive",
     version="1.0.0",
     lifespan=lifespan
 )
 
-# Configure logging
+# Basic logging
 logging.basicConfig(level=logging.INFO)
 
 # Configure CORS

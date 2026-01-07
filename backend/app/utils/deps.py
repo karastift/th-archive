@@ -8,7 +8,9 @@ def get_db() -> Generator[Session, None, None]:
     Usage: db: Session = Depends(get_db)
     """
     db = SessionLocal()
+
     try:
         yield db
     finally:
         db.close()
+
