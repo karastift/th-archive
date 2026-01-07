@@ -1,9 +1,9 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Video } from '../types';
 import { Navbar } from '../components/Navbar';
 import { useRouter } from 'next/router';
-import { fetchUserVideos, getThumbnailUrl } from '../lib/api';
+import { fetchUserVideos, getThumbnailUrl, fetchCourses } from '../lib/api';
 import { useUserSession } from '../lib/session';
 
 export default function ProfilePage() {
@@ -11,6 +11,15 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const { user } = useUserSession();
+  const [coursesCount, setCoursesCount] = useState<number | null>(null);
+
+  const userInitials = useMemo(() => {
+    if (!user?.username) return '';
+    const parts = user.username.trim().split(/\s+/);
+    const first = parts[0]?.[0] ?? '';
+    const second = parts.length > 1 ? parts[1]?.[0] ?? '' : '';
+    return (first + second).toUpperCase() || user.username.slice(0, 2).toUpperCase();
+  }, [user?.username]);
 
   useEffect(() => {
     const getUserVideos = async () => {
@@ -43,6 +52,22 @@ export default function ProfilePage() {
     getUserVideos();
   }, [user?.id]);
 
+  useEffect(() => {
+    const loadCourses = async () => {
+      if (user?.role !== 'professor' || !user?.id) {
+        setCoursesCount(null);
+        return;
+      }
+      try {
+        const courses = await fetchCourses(user.id);
+        setCoursesCount(courses.length);
+      } catch {
+        setCoursesCount(null);
+      }
+    };
+    loadCourses();
+  }, [user?.id, user?.role]);
+
   const handleVideoClick = (videoId: number) => {
     router.push(`/${videoId}`);
   };
@@ -54,13 +79,29 @@ export default function ProfilePage() {
       <div className="bg-white rounded-lg p-8 mb-8 shadow">
         <div className="flex items-start space-x-6">
           <div className="w-24 h-24 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white text-3xl font-bold">
-            SR
+            {userInitials}
           </div>
           <div className="flex-1">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Herr Rönnau</h2>
-            <p className="text-gray-600 mb-4">@roennau • 1.5M subscribers</p>
+            <h2 className="text-3xl font-bold text-gray-900 mb-1">{user?.username ?? 'Unknown User'}</h2>
+            <div className="flex items-center gap-3 text-gray-600 mb-3">
+              <span>@{user?.username ?? 'unknown'}</span>
+              <span>•</span>
+              <span className="inline-flex items-center px-2 py-0.5 rounded bg-gray-100 text-gray-800 text-sm">{user?.role ?? 'role'}</span>
+              {typeof coursesCount === 'number' && (
+                <>
+                  <span>•</span>
+                  <span>{coursesCount} course{coursesCount === 1 ? '' : 's'}</span>
+                </>
+              )}
+              {userVideos.length >= 0 && (
+                <>
+                  <span>•</span>
+                  <span>{userVideos.length} video{userVideos.length === 1 ? '' : 's'}</span>
+                </>
+              )}
+            </div>
             <p className="text-gray-700">
-              Creating educational content about web development, programming, and technology.
+              {user?.role === 'professor' ? 'Professor profile' : 'Student profile'}
             </p>
           </div>
           <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition">
