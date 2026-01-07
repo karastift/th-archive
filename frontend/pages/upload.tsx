@@ -1,8 +1,10 @@
+
 import React, { useState, useRef } from 'react';
 import { Upload } from 'lucide-react';
 import { useRouter } from 'next/router';
 import toast from 'react-hot-toast';
 import { Navbar } from '../components/Navbar';
+import { uploadVideo } from '../lib/api';
 
 export default function UploadPage() {
   const router = useRouter();
@@ -106,10 +108,7 @@ export default function UploadPage() {
             if (!files || files.length === 0) return;
             setUploading(true);
 
-            const API_BASE = 'http://localhost:8000/api/videos';
             const userId = 1;
-            let hasError = false;
-
             try {
               for (let i = 0; i < files.length; i++) {
                 const file = files[i];
@@ -118,28 +117,11 @@ export default function UploadPage() {
                 formData.append('title', title || file.name);
                 formData.append('description', description || '');
                 formData.append('user_id', userId.toString());
-
-                // Add preview file or placeholder
                 if (previewFile) {
                   formData.append('preview', previewFile);
-                } else {
-                  // formData.append('preview', 'preview-placeholder.jpg');
                 }
-
-                const res = await fetch(`${API_BASE}/upload`, {
-                  method: 'POST',
-                  body: formData,
-                });
-
-                if (!res.ok) {
-                  const errText = await res.text();
-                  throw new Error(errText || 'Upload failed');
-                }
-
-                const data = await res.json();
-                console.log('Uploaded video:', data);
+                await uploadVideo(formData);
               }
-
               toast.success('Upload successful');
               setTimeout(() => router.push('/'), 2000);
             } catch (err) {

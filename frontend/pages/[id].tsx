@@ -1,11 +1,10 @@
+
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { Video } from '../types';
 import { Navbar } from '../components/Navbar';
-
-const API_BASE_URL = 'http://localhost:8000';
-const VIDEOS_BASE = `${API_BASE_URL}/api/videos`;
+import { fetchVideoById, fetchAllVideos, getThumbnailUrl } from '../lib/api';
 
 export default function VideoPage() {
   const router = useRouter();
@@ -18,51 +17,49 @@ export default function VideoPage() {
   useEffect(() => {
     if (!id) return;
 
+
     const fetchVideo = async () => {
       try {
         setLoading(true);
         setError(null);
-        
         // Fetch the specific video
-        const videoResponse = await fetch(`${VIDEOS_BASE}/${id}`);
-        if (!videoResponse.ok) {
-          throw new Error('Failed to fetch video');
-        }
-        
-        const videoData = await videoResponse.json();
+        const videoData = await fetchVideoById(id as string);
+        const authorName = typeof videoData.author === 'string'
+          ? videoData.author
+          : (videoData.author?.username ?? videoData.author?.name ?? `User ${videoData.user_id}`);
         const mappedVideo: Video = {
           id: videoData.id,
           title: videoData.title,
-          thumbnail: videoData.filename ? `${VIDEOS_BASE}/${videoData.id}/stream` : '/assets/placeholder.jpg',
           duration: undefined,
           views: videoData.views ?? 0,
           uploadDate: videoData.created_at ? new Date(videoData.created_at).toLocaleDateString() : '',
-          author: `@${videoData.author}`,
-          streamUrl: `${VIDEOS_BASE}/${videoData.id}/stream`,
+          authorName,
+          streamUrl: `http://localhost:8000/api/videos/${videoData.id}/stream`,
           filename: videoData.filename
         };
         setVideo(mappedVideo);
 
         // Fetch all videos for suggested videos
-        const allVideosResponse = await fetch(VIDEOS_BASE);
-        if (allVideosResponse.ok) {
-          const allVideosData = await allVideosResponse.json();
-          const mappedSuggested = allVideosData
-            .filter((v: any) => v.id !== videoData.id)
-            .slice(0, 5)
-            .map((v: any) => ({
+        const allVideosData = await fetchAllVideos();
+        const mappedSuggested = allVideosData
+          .filter((v: any) => v.id !== videoData.id)
+          .slice(0, 5)
+          .map((v: any) => {
+            const authorName = typeof v.author === 'string'
+              ? v.author
+              : (v.author?.username ?? v.author?.name ?? `User ${v.user_id}`);
+            return {
               id: v.id,
               title: v.title,
-              thumbnail: '/uploads/video-placeholder.jpg',
               duration: undefined,
               views: v.views ?? 0,
               uploadDate: v.created_at ? new Date(v.created_at).toLocaleDateString() : '',
-              author: `User ${v.user_id}`,
-              streamUrl: `${VIDEOS_BASE}/${v.id}/stream`,
+              authorName,
+              streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
               filename: v.filename
-            }));
-          setSuggestedVideos(mappedSuggested);
-        }
+            };
+          });
+        setSuggestedVideos(mappedSuggested);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An error occurred');
         console.error('Error fetching video:', err);
@@ -115,7 +112,7 @@ export default function VideoPage() {
                 <div className="flex items-center space-x-4">
                   <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full"></div>
                   <div>
-                    <p className="text-gray-900 font-semibold">{video.author}</p>
+                    <p className="text-gray-900 font-semibold">{video.authorName}</p>
                     <p className="text-gray-600 text-sm">1.5M subscribers</p>
                   </div>
                   <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full transition ml-4">
@@ -153,7 +150,7 @@ export default function VideoPage() {
                 >
                   <div className="flex gap-3">
                     <img 
-                      src={suggVideo.thumbnail} 
+                      src={getThumbnailUrl(suggVideo.id)} 
                       alt={suggVideo.title}
                       className="w-24 h-16 rounded object-cover"
                     />
@@ -161,7 +158,7 @@ export default function VideoPage() {
                       <h4 className="text-gray-900 font-semibold text-sm group-hover:text-blue-600 transition line-clamp-2">
                         {suggVideo.title}
                       </h4>
-                      <p className="text-gray-600 text-xs">{suggVideo.author}</p>
+                      <p className="text-gray-600 text-xs">{suggVideo.authorName}</p>
                       <p className="text-gray-600 text-xs">{suggVideo.views} views</p>
                     </div>
                   </div>

@@ -1,10 +1,9 @@
+
 import React, { useState, useEffect } from 'react';
 import { Video } from '../types';
 import { Navbar } from '../components/Navbar';
 import { useRouter } from 'next/router';
-
-const API_BASE_URL = 'http://localhost:8000';
-const VIDEOS_BASE = `${API_BASE_URL}/api/videos/`;
+import { fetchUserVideos, getThumbnailUrl } from '../lib/api';
 
 export default function ProfilePage() {
   const [userVideos, setUserVideos] = useState<Video[]>([]);
@@ -13,32 +12,33 @@ export default function ProfilePage() {
   const userId = 1;
 
   useEffect(() => {
-    const fetchUserVideos = async () => {
+    const getUserVideos = async () => {
       try {
-        const response = await fetch(`${VIDEOS_BASE}?user_id=${userId}`);
-        if (response.ok) {
-          const data = await response.json();
-          const mapped = data.map((v: any) => ({
+        const data = await fetchUserVideos(userId);
+        const mapped = data.map((v: any) => {
+          const authorName = typeof v.author === 'string'
+            ? v.author
+            : (v.author?.username ?? v.author?.name ?? `User ${v.user_id}`);
+          return {
             id: v.id,
             title: v.title,
-            thumbnail: v.filename ? `${VIDEOS_BASE}/${v.id}/stream` : '/assets/placeholder.jpg',
+            thumbnail: `http://localhost:8000/api/videos/${v.id}/stream`,
             duration: undefined,
             views: v.views ?? 0,
             uploadDate: v.created_at ? new Date(v.created_at).toLocaleDateString() : '',
-            author: `User ${v.user_id}`,
-            streamUrl: `${VIDEOS_BASE}${v.id}/stream`,
+            authorName,
+            streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
             filename: v.filename
-          }));
-          setUserVideos(mapped);
-        }
+          };
+        });
+        setUserVideos(mapped);
       } catch (err) {
         console.error('Error fetching user videos:', err);
       } finally {
         setLoading(false);
       }
     };
-
-    fetchUserVideos();
+    getUserVideos();
   }, []);
 
   const handleVideoClick = (videoId: number) => {
@@ -81,7 +81,7 @@ export default function ProfilePage() {
                 className="bg-white rounded-lg overflow-hidden shadow hover:shadow-lg transition text-left"
               >
                 <img 
-                  src={video.thumbnail} 
+                  src={getThumbnailUrl(video.id)} 
                   alt={video.title} 
                   className="w-full aspect-video object-cover" 
                 />

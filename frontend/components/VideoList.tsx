@@ -1,5 +1,6 @@
 import React from 'react';
 import { Video } from '../types';
+import { getThumbnailUrl } from '../lib/api';
 
 interface VideoListProps {
   videos: Video[];
@@ -17,7 +18,7 @@ export const VideoList: React.FC<VideoListProps> = ({ videos, onVideoSelect }) =
         >
           <div className="relative">
             <img 
-              src={video.thumbnail} 
+              src={getThumbnailUrl(video.id)} 
               alt={video.title}
               className="w-full aspect-video object-cover group-hover:opacity-80 transition"
             />
@@ -27,7 +28,7 @@ export const VideoList: React.FC<VideoListProps> = ({ videos, onVideoSelect }) =
           </div>
           <div className="p-4">
             <h3 className="text-gray-900 font-semibold mb-2 line-clamp-2">{video.title}</h3>
-            <p className="text-gray-600 text-sm">@{video.author}</p>
+            <p className="text-gray-600 text-sm">@{video.authorName}</p>
             <div className="flex items-center text-gray-500 text-xs mt-2 space-x-2">
               <span>{video.views} views</span>
               <span>•</span>

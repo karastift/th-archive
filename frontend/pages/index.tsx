@@ -1,11 +1,10 @@
+
 import React, { useState, useEffect } from 'react';
 import { Navbar } from '../components/Navbar';
 import { VideoDashboard } from '../components/VideoDashboard';
 import { Video } from '../types';
 import { useRouter } from 'next/router';
-
-const API_BASE_URL = 'http://localhost:8000';
-const VIDEOS_BASE = `${API_BASE_URL}/api/videos/`;
+import { fetchAllVideos } from '../lib/api';
 
 export default function Home() {
   const [videos, setVideos] = useState<Video[]>([]);
@@ -13,28 +12,27 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
+
   const fetchVideos = async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch(`${VIDEOS_BASE}`);
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch videos');
-      }
-      
-      const data = await response.json();
-      const mapped = data.map((v: any) => ({
-        id: v.id,
-        title: v.title,
-        thumbnail: v.filename ? `${VIDEOS_BASE}/${v.id}/stream` : '/assets/placeholder.jpg',
-        duration: undefined,
-        views: v.views ?? 0,
-        uploadDate: v.created_at ? new Date(v.created_at).toLocaleDateString() : '',
-        author: `${v.author}`,
-        streamUrl: `${VIDEOS_BASE}${v.id}/stream`,
-        filename: v.filename
-      }));
+      const data = await fetchAllVideos();
+      const mapped = data.map((v: any) => {
+        const authorName = typeof v.author === 'string'
+          ? v.author
+          : (v.author?.username ?? v.author?.name ?? `User ${v.user_id}`);
+        return {
+          id: v.id,
+          title: v.title,
+          duration: undefined,
+          views: v.views ?? 0,
+          uploadDate: v.created_at ? new Date(v.created_at).toLocaleDateString() : '',
+          authorName,
+          streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
+          filename: v.filename,
+        };
+      });
       setVideos(mapped);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
