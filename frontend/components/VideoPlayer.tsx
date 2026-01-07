@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Volume2, VolumeX, Maximize, Settings, SkipBack, SkipForward } from 'lucide-react';
 import { Video } from '../types';
+import { getThumbnailUrl } from '../lib/api';
 
 interface VideoPlayerProps {
   video: Video;
@@ -53,15 +54,31 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ video }) => {
     return () => clearInterval(interval);
   }, [isPlaying, progress]);
 
+  const guessMimeType = (filename?: string) => {
+    if (!filename) return undefined;
+    const lower = filename.toLowerCase();
+    if (lower.endsWith('.mp4')) return 'video/mp4';
+    if (lower.endsWith('.webm')) return 'video/webm';
+    if (lower.endsWith('.ogg') || lower.endsWith('.ogv')) return 'video/ogg';
+    if (lower.endsWith('.mov')) return 'video/quicktime';
+    return undefined;
+  };
+
   return (
     <div className="relative bg-white rounded-lg shadow overflow-hidden group" onMouseMove={handleMouseMove}>
       <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
         {video?.streamUrl ? (
           <video
-            src={video.streamUrl}
+            key={video.id}
             controls
+            preload="metadata"
+            playsInline
+            crossOrigin="anonymous"
+            poster={getThumbnailUrl(video.id)}
             className="w-full h-full object-contain bg-black"
-          />
+          >
+            <source src={video.streamUrl} type={guessMimeType(video.filename)} />
+          </video>
         ) : (
           <div className="text-center">
             <div className="text-gray-600 mb-4">Video Preview</div>

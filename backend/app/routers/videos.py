@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.orm import Session
 from typing import List, Optional
 import logging
@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import mimetypes
 import aiofiles
+import re
 
 from app.utils.deps import get_db
 from app.models.video import Video
@@ -34,13 +35,10 @@ async def upload_video(
     """Upload a video file"""
 
     # Log incoming request details to help debug client errors (404/400)
-    try:
-        logger.info(
-            f"Upload request: title={metadata.title!r} filename={getattr(file, 'filename', None)!r} "
-            f"content_type={getattr(file, 'content_type', None)!r} user_id={metadata.user_id}"
-        )
-    except Exception as e:
-        logger.warning(f"Failed to log upload request details: {e}")
+    logger.info(
+        f"Upload request: title={metadata.title!r} filename={getattr(file, 'filename', None)!r} "
+        f"content_type={getattr(file, 'content_type', None)!r} user_id={metadata.user_id}"
+    )
 
     # Verify user exists; do not create implicitly
     user = db.query(User).filter(User.id == metadata.user_id).first()
@@ -213,15 +211,66 @@ async def stream_video(video_id: int, request: Request, db: Session = Depends(ge
     
     # Try to guess the mime type from the filename; fall back to octet-stream
     media_type = mimetypes.guess_type(file_path)[0] or "application/octet-stream"
-    headers = {
-        "Content-Disposition": f'inline; filename="{video.filename}"',
-        "Accept-Ranges": "bytes",
-    }
-    return FileResponse(
-        file_path,
-        media_type=media_type,
-        headers=headers,
-    )
+
+    range_header = request.headers.get("range")
+
+    if range_header:
+
+        file_size = os.path.getsize(file_path)
+        m = re.match(r"bytes=(\d+)-(\d*)", range_header)
+
+        if not m:
+            raise HTTPException(
+                status_code=status.HTTP_416_REQUESTED_RANGE_NOT_SATISFIABLE,
+                detail="Invalid Range header",
+            )
+
+        start = int(m.group(1))
+        end_str = m.group(2)
+        end = int(end_str) if end_str else file_size - 1
+
+        # Validate and normalize range
+        if start >= file_size or end < start:
+            raise HTTPException(
+                status_code=status.HTTP_416_REQUESTED_RANGE_NOT_SATISFIABLE,
+                detail="Requested range not satisfiable",
+            )
+
+        end = min(end, file_size - 1)
+        content_length = end - start + 1
+
+        def iter_file(path: str, start_pos: int, end_pos: int, chunk_size: int = 1024 * 1024):
+
+            with open(path, "rb") as f:
+
+                f.seek(start_pos)
+                bytes_remaining = end_pos - start_pos + 1
+
+                while bytes_remaining > 0:
+
+                    read_size = min(chunk_size, bytes_remaining)
+                    data = f.read(read_size)
+
+                    if not data:
+                        break
+
+                    bytes_remaining -= len(data)
+
+                    yield data
+
+        headers = {
+            "Content-Range": f"bytes {start}-{end}/{file_size}",
+            "Accept-Ranges": "bytes",
+            "Content-Length": str(content_length),
+            "Content-Disposition": f'inline; filename="{video.filename}"',
+        }
+        return StreamingResponse(
+            iter_file(file_path, start, end),
+            media_type=media_type,
+            status_code=status.HTTP_206_PARTIAL_CONTENT,
+            headers=headers,
+        )
+
 
 
 @router.get("/{video_id}/thumbnail")
