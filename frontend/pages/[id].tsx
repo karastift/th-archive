@@ -153,6 +153,12 @@ export default function VideoPage() {
                       src={getThumbnailUrl(suggVideo.id)} 
                       alt={suggVideo.title}
                       className="w-24 h-16 rounded object-cover"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/thumbnail-placeholder.svg';
+                        e.currentTarget.classList.remove('object-cover');
+                        e.currentTarget.classList.add('object-contain', 'bg-gray-100');
+                      }}
                     />
                     <div className="flex-1 min-w-0">
                       <h4 className="text-gray-900 font-semibold text-sm group-hover:text-blue-600 transition line-clamp-2">

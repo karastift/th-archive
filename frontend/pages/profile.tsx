@@ -84,6 +84,12 @@ export default function ProfilePage() {
                   src={getThumbnailUrl(video.id)} 
                   alt={video.title} 
                   className="w-full aspect-video object-cover" 
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/thumbnail-placeholder.svg';
+                    e.currentTarget.classList.remove('object-cover');
+                    e.currentTarget.classList.add('object-contain', 'bg-gray-100');
+                  }}
                 />
                 <div className="p-4">
                   <h4 className="text-gray-900 font-semibold mb-2">{video.title}</h4>
