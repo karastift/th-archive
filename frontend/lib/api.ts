@@ -104,6 +104,7 @@ export interface UserResponse {
   id: number;
   username: string;
   role: string;
+  description: string;
 }
 
 export async function fetchUsers(): Promise<UserResponse[]> {

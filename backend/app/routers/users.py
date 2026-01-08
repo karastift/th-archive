@@ -26,7 +26,7 @@ def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
         )
     
     # Create new user
-    new_user = User(username=user_data.username, role=user_data.role)
+    new_user = User(username=user_data.username, role=user_data.role, description="")
 
     db.add(new_user)
     db.commit()

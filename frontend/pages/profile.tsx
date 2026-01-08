@@ -101,7 +101,7 @@ export default function ProfilePage() {
               )}
             </div>
             <p className="text-gray-700">
-              {user?.role === 'professor' ? 'Professor profile' : 'Student profile'}
+              {user?.description}
             </p>
           </div>
           <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition">
