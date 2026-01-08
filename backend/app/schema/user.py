@@ -1,4 +1,3 @@
-from typing import Optional
 from pydantic import BaseModel, ConfigDict
 
 
@@ -14,6 +13,7 @@ class UserPublic(BaseModel):
 class UserCreate(BaseModel):
     username: str
     role: str
+    description: str
 
 
 class UserResponse(UserPublic):

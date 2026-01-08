@@ -103,7 +103,7 @@ export async function fetchCourseById(courseId: number): Promise<CourseResponse 
 export interface UserResponse {
   id: number;
   username: string;
-  role: string;
+  role: "student" | "professor";
   description: string;
 }
 
@@ -113,7 +113,7 @@ export async function fetchUsers(): Promise<UserResponse[]> {
   return response.json();
 }
 
-export async function createUser(input: { username: string; role: 'student' | 'professor' }): Promise<UserResponse> {
+export async function createUser(input: { username: string; role: 'student' | 'professor', description: string }): Promise<UserResponse> {
   const response = await fetch(`${USERS_BASE}/register`, {
     method: 'POST',
     headers: {
@@ -122,5 +122,17 @@ export async function createUser(input: { username: string; role: 'student' | 'p
     body: JSON.stringify(input),
   });
   if (!response.ok) throw new Error('Failed to create user');
+  return response.json();
+}
+
+export async function editUser(input: { id: number, username: string; role: 'student' | 'professor', description: string }): Promise<UserResponse> {
+  const response = await fetch(`${USERS_BASE}/${input.id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) throw new Error('Failed to edit user');
   return response.json();
 }

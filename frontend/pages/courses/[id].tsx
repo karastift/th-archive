@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { Navbar } from '../../components/Navbar';
-import { VideoDashboard } from '../../components/VideoDashboard';
+import { VideoList } from '../../components/VideoList';
 import { fetchCourseVideos, fetchCourseById, type CourseResponse } from '../../lib/api';
 import Link from 'next/link';
 import { Video } from '../../types';
+import { ArrowLeftIcon } from 'lucide-react';
 
 export default function CoursePage() {
   const router = useRouter();
@@ -86,21 +87,21 @@ export default function CoursePage() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <div className="max-w-7xl mx-auto px-6 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">
-            {course ? course.name : `Course #${courseId}`}
-          </h2>
+        <div className="flex mb-6">
           <Link
             href="/"
-            className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-lg transition"
+            className="bg-gray-100 hover:bg-gray-200 text-gray-900 p-2 rounded-lg transition"
           >
-            Back to Courses
+            <ArrowLeftIcon className="h-5 w-5" />
           </Link>
+          <h2 className="text-2xl font-bold text-gray-900 ml-4">
+            {course ? course.name : `Course #${courseId}`}
+          </h2>
         </div>
         {error && (
           <div className="bg-red-500 text-white px-4 py-3 text-center mb-4">{error}</div>
         )}
-        <VideoDashboard videos={videos} onVideoSelect={handleVideoSelect} />
+        <VideoList videos={videos} onVideoSelect={handleVideoSelect} />
       </div>
     </div>
   );

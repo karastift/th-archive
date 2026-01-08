@@ -130,7 +130,7 @@ export default function VideoPage() {
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
                 <p className="text-gray-700">
-                  {video.views} views • {video.uploadDate}
+                  {video.views} Aufrufe • {video.uploadDate}
                 </p>
                 <p className="text-gray-700 mt-2">
                   This is a sample video description. Learn about the latest web development 
@@ -165,7 +165,7 @@ export default function VideoPage() {
                         {suggVideo.title}
                       </h4>
                       <p className="text-gray-600 text-xs">{suggVideo.authorName}</p>
-                      <p className="text-gray-600 text-xs">{suggVideo.views} views</p>
+                      <p className="text-gray-600 text-xs">{suggVideo.views} Aufrufe</p>
                     </div>
                   </div>
                 </button>

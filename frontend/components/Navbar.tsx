@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Search, Upload, User, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
 import logo from '../public/TH_Wildau_Logo.png';
 import { fetchUsers, type UserResponse } from '../lib/api';
 import { useUserSession } from '../lib/session';
 
 export const Navbar: React.FC = () => {
-  const router = useRouter();
   const { user, setUser } = useUserSession();
   const [users, setUsers] = useState<UserResponse[]>([]);
 
@@ -63,7 +61,7 @@ export const Navbar: React.FC = () => {
               className="bg-gray-100 text-gray-900 px-3 py-2 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
               title="Select user (temporary login)"
             >
-              <option value="">Select user</option>
+              <option value="">Nutzer auswählen</option>
               {users.map(u => (
                 <option key={u.id} value={u.id}>
                   {u.username} ({u.role})
@@ -77,7 +75,7 @@ export const Navbar: React.FC = () => {
             title="Create user"
           >
             <Plus size={16} />
-            <span>New</span>
+            <span>Neu</span>
           </Link>
           {user?.role === 'professor' && (
             <Link 
@@ -92,7 +90,7 @@ export const Navbar: React.FC = () => {
             href="/profile"
             className="flex items-center space-x-2 text-gray-700 hover:bg-gray-100 px-4 py-2 rounded-lg transition"
           >
-            <User size={18} />
+            <User size={23} />
           </Link>
         </div>
       </div>

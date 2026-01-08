@@ -26,7 +26,7 @@ def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
         )
     
     # Create new user
-    new_user = User(username=user_data.username, role=user_data.role, description="")
+    new_user = User(username=user_data.username, role=user_data.role, description=user_data.description)
 
     db.add(new_user)
     db.commit()
@@ -34,6 +34,43 @@ def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
     
     logger.info(f"New user registered: {new_user.username}")
     return new_user
+
+
+@router.put("/{user_id}", response_model=UserResponse)
+def update_user(
+    user_id: int,
+    user_data: UserCreate,
+    db: Session = Depends(get_db)
+):
+    """Update an existing user's information"""
+    # Find the user by ID
+    user = db.query(User).filter(User.id == user_id).first()
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+    
+    # Check if new username is already taken by another user
+    if user.username != user_data.username:
+        existing_user = db.query(User).filter(User.username == user_data.username).first()
+        if existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Username already exists"
+            )
+    
+    # Update user fields
+    user.username = user_data.username
+    user.role = user_data.role
+    user.description = user_data.description or user.description  # Keep old description if not provided
+    
+    db.commit()
+    db.refresh(user)
+    
+    logger.info(f"User updated: {user.username} (ID: {user.id})")
+    return user
 
 
 @router.post("/login", response_model=UserResponse)

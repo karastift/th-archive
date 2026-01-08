@@ -5,6 +5,7 @@ import { Navbar } from '../components/Navbar';
 import { useRouter } from 'next/router';
 import { fetchUserVideos, getThumbnailUrl, fetchCourses } from '../lib/api';
 import { useUserSession } from '../lib/session';
+import Link from 'next/link';
 
 export default function ProfilePage() {
   const [userVideos, setUserVideos] = useState<Video[]>([]);
@@ -90,13 +91,13 @@ export default function ProfilePage() {
               {typeof coursesCount === 'number' && (
                 <>
                   <span>•</span>
-                  <span>{coursesCount} course{coursesCount === 1 ? '' : 's'}</span>
+                  <span>{coursesCount} Kurs{coursesCount === 1 ? '' : 'e'}</span>
                 </>
               )}
               {userVideos.length >= 0 && (
                 <>
                   <span>•</span>
-                  <span>{userVideos.length} video{userVideos.length === 1 ? '' : 's'}</span>
+                  <span>{userVideos.length} Video{userVideos.length === 1 ? '' : 's'}</span>
                 </>
               )}
             </div>
@@ -104,19 +105,26 @@ export default function ProfilePage() {
               {user?.description}
             </p>
           </div>
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition">
+          <Link
+            href="/users/edit"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition"
+            title="Create user"
+          >
+          <span>
             Profil bearbeiten
-          </button>
+          </span>
+          </Link>
+
         </div>
       </div>
       <div className="bg-white rounded-lg p-6 shadow">
-        <h3 className="text-xl font-bold text-gray-900 mb-4">Your Videos</h3>
+        <h3 className="text-xl font-bold text-gray-900 mb-4">Deine Videos</h3>
         {loading ? (
-          <div className="text-gray-600">Loading videos...</div>
+          <div className="text-gray-600">Videos laden...</div>
         ) : !user?.id ? (
-          <div className="text-gray-600">Please select a user from the top-right to view your videos.</div>
+          <div className="text-gray-600">Bitte wähle oben rechts einen Nutzer aus um deine Videos zu sehen.</div>
         ) : userVideos.length === 0 ? (
-          <div className="text-gray-600">No videos yet</div>
+          <div className="text-gray-600">Keine Videos vorhanden.</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {userVideos.map(video => (
@@ -138,7 +146,7 @@ export default function ProfilePage() {
                 />
                 <div className="p-4">
                   <h4 className="text-gray-900 font-semibold mb-2">{video.title}</h4>
-                  <p className="text-gray-600 text-sm">{video.views} views</p>
+                  <p className="text-gray-600 text-sm">{video.views} Aufrufe</p>
                 </div>
               </button>
             ))}
