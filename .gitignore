@@ -41,3 +41,5 @@ coverage/
 
 *.mp4
 uploads/
+
+secrets.yaml

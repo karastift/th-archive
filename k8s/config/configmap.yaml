@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: appdb
+
+  DATABASE_URL: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres:5432/appdb
+
+  MINIO_ENDPOINT: http://minio:9000
+  MINIO_BUCKET_VIDEOS: videos
+  MINIO_BUCKET_THUMBNAILS: thumbnails
