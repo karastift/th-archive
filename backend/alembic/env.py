@@ -1,14 +1,14 @@
 import os
 from logging.config import fileConfig
 
+from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
-
-from alembic import context
 
 load_dotenv()
 
 from app.core.database import Base
+
 # Ensure all model modules are imported
 from app.models import course, reaction, user, video  # noqa: F401
 

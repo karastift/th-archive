@@ -1,10 +1,9 @@
 from datetime import datetime
 from typing import Optional
 
+from app.schema.user import UserPublic
 from fastapi import Form
 from pydantic import BaseModel, ConfigDict
-
-from app.schema.user import UserPublic
 
 
 class VideoCreate(BaseModel):
@@ -35,7 +34,7 @@ class VideoResponse(BaseModel):
     user_id: int
     course_id: Optional[int] = None
     title: str
-    description: Optional[str] = None
+    description: str = "Viel Spaß mit dem Video ;)"
     filename: str
     created_at: datetime
     views: int

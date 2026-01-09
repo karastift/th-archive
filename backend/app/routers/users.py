@@ -1,13 +1,11 @@
 import logging
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
-
 from app.models.user import User
 from app.schema.user import UserCreate, UserLogin, UserResponse
 from app.utils.deps import get_db
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 

@@ -2,11 +2,12 @@ import uuid
 from pathlib import Path
 
 import boto3
-from botocore.client import ClientError, Config
-
 from app.core.config import settings
-from app.exceptions.file_errors import (ObjectNotFoundException,
-                                        UnsupportedFormatException)
+from app.exceptions.file_errors import (
+    ObjectNotFoundException,
+    UnsupportedFormatException,
+)
+from botocore.client import ClientError, Config
 
 s3_client = boto3.client(
     "s3",

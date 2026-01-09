@@ -12,6 +12,7 @@ dependencies = [
     "fastapi[standard-no-fastapi-cloud-cli]>=0.128.0",
     "isort>=7.0.0",
     "moviepy>=2.2.1",
+    "pre-commit>=4.5.1",
     "psycopg2>=2.9.11",
     "sqlalchemy>=2.0.45",
     "uvicorn>=0.40.0",
