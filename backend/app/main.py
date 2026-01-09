@@ -1,12 +1,13 @@
+import logging
+from contextlib import asynccontextmanager
+
+import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-import uvicorn
-from contextlib import asynccontextmanager
-import logging
 
-from app.core.storage import create_bucket_if_not_exists
-from app.routers import courses, videos, users, reactions
 from app.core.config import settings
+from app.core.storage import create_bucket_if_not_exists
+from app.routers import courses, reactions, users, videos
 
 
 @asynccontextmanager
@@ -22,7 +23,7 @@ app = FastAPI(
     title="TH Archiv API",
     description="TH Wildau Lecture Archive",
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 # Basic logging
@@ -46,7 +47,9 @@ app.include_router(reactions.router, prefix="/api/reactions", tags=["Reactions"]
 # Log registered routes to help debugging missing endpoints (like /api/videos/upload)
 for r in app.routes:
     try:
-        logging.info(f"Route: {r.path}  methods={getattr(r, 'methods', None)} name={r.name}")
+        logging.info(
+            f"Route: {r.path}  methods={getattr(r, 'methods', None)} name={r.name}"
+        )
     except Exception:
         # Some routes may not expose `path`/`methods` in the same way; skip them
         continue
@@ -58,7 +61,7 @@ async def root():
     return {
         "message": "Video Player API is running",
         "version": "1.0.0",
-        "status": "healthy"
+        "status": "healthy",
     }
 
 

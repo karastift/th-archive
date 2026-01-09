@@ -14,20 +14,20 @@ class VideoCreate(BaseModel):
     course_id: int
 
 
-
 def video_create_form(
     title: str = Form(...),
     description: Optional[str] = Form(None),
     user_id: int = Form(...),
     course_id: int = Form(...),
 ) -> "VideoCreate":
-    return VideoCreate(title=title, description=description, user_id=user_id, course_id=course_id)
+    return VideoCreate(
+        title=title, description=description, user_id=user_id, course_id=course_id
+    )
 
 
 class VideoUpdate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
-
 
 
 class VideoResponse(BaseModel):

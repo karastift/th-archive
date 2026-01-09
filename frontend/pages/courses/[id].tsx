@@ -1,11 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/router';
-import { Navbar } from '../../components/Navbar';
-import { VideoList } from '../../components/VideoList';
-import { fetchCourseVideos, fetchCourseById, type CourseResponse } from '../../lib/api';
-import Link from 'next/link';
-import { Video } from '../../types';
-import { ArrowLeftIcon } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/router";
+import { Navbar } from "../../components/Navbar";
+import { VideoList } from "../../components/VideoList";
+import {
+  fetchCourseVideos,
+  fetchCourseById,
+  type CourseResponse,
+} from "../../lib/api";
+import Link from "next/link";
+import { Video } from "../../types";
+import { ArrowLeftIcon } from "lucide-react";
 
 export default function CoursePage() {
   const router = useRouter();
@@ -32,25 +36,28 @@ export default function CoursePage() {
         ]);
         setCourse(courseResp);
         const mapped = videosResp.map((v: any) => {
-          const authorName = typeof v.author === 'string'
-            ? v.author
-            : (v.author?.username ?? v.author?.name ?? `User ${v.user_id}`);
+          const authorName =
+            typeof v.author === "string"
+              ? v.author
+              : (v.author?.username ?? v.author?.name ?? `User ${v.user_id}`);
           return {
             id: v.id,
             title: v.title,
             description: undefined,
             views: v.views ?? 0,
-            uploadDate: v.created_at ? new Date(v.created_at).toLocaleDateString() : '',
+            uploadDate: v.created_at
+              ? new Date(v.created_at).toLocaleDateString()
+              : "",
             authorName,
             streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
             filename: v.filename,
-            duration: v.duration
+            duration: v.duration,
           };
         });
         setVideos(mapped);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
-        console.error('Error loading course/videos:', err);
+        setError(err instanceof Error ? err.message : "An error occurred");
+        console.error("Error loading course/videos:", err);
       } finally {
         setLoading(false);
       }
@@ -100,7 +107,9 @@ export default function CoursePage() {
           </h2>
         </div>
         {error && (
-          <div className="bg-red-500 text-white px-4 py-3 text-center mb-4">{error}</div>
+          <div className="bg-red-500 text-white px-4 py-3 text-center mb-4">
+            {error}
+          </div>
         )}
         <VideoList videos={videos} onVideoSelect={handleVideoSelect} />
       </div>

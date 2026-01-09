@@ -1,6 +1,8 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
+
 from app.core.database import Base
+
 
 class Course(Base):
     __tablename__ = "courses"
@@ -12,7 +14,9 @@ class Course(Base):
 
     # Relationships
     professor = relationship("User", back_populates="led_courses")
-    videos = relationship("Video", back_populates="course", cascade="all, delete-orphan")
+    videos = relationship(
+        "Video", back_populates="course", cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<Course(id={self.id}, name='{self.name}', professor_id={self.professor_id})>"

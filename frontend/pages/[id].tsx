@@ -1,10 +1,9 @@
-
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/router';
-import { VideoPlayer } from '../components/VideoPlayer';
-import { Video } from '../types';
-import { Navbar } from '../components/Navbar';
-import { fetchVideoById, fetchAllVideos, getThumbnailUrl } from '../lib/api';
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import { VideoPlayer } from "../components/VideoPlayer";
+import { Video } from "../types";
+import { Navbar } from "../components/Navbar";
+import { fetchVideoById, fetchAllVideos, getThumbnailUrl } from "../lib/api";
 
 export default function VideoPage() {
   const router = useRouter();
@@ -17,26 +16,30 @@ export default function VideoPage() {
   useEffect(() => {
     if (!id) return;
 
-
     const fetchVideo = async () => {
       try {
         setLoading(true);
         setError(null);
         // Fetch the specific video
         const videoData = await fetchVideoById(id as string);
-        const authorName = typeof videoData.author === 'string'
-          ? videoData.author
-          : (videoData.author?.username ?? videoData.author?.name ?? `User ${videoData.user_id}`);
+        const authorName =
+          typeof videoData.author === "string"
+            ? videoData.author
+            : (videoData.author?.username ??
+              videoData.author?.name ??
+              `User ${videoData.user_id}`);
         const mappedVideo: Video = {
           id: videoData.id,
           title: videoData.title,
           description: undefined,
           views: videoData.views ?? 0,
-          uploadDate: videoData.created_at ? new Date(videoData.created_at).toLocaleDateString() : '',
+          uploadDate: videoData.created_at
+            ? new Date(videoData.created_at).toLocaleDateString()
+            : "",
           authorName,
           streamUrl: `http://localhost:8000/api/videos/${videoData.id}/stream`,
           filename: videoData.filename,
-          duration: videoData.duration
+          duration: videoData.duration,
         };
         setVideo(mappedVideo);
 
@@ -46,25 +49,28 @@ export default function VideoPage() {
           .filter((v: any) => v.id !== videoData.id)
           .slice(0, 5)
           .map((v: any) => {
-            const authorName = typeof v.author === 'string'
-              ? v.author
-              : (v.author?.username ?? v.author?.name ?? `User ${v.user_id}`);
+            const authorName =
+              typeof v.author === "string"
+                ? v.author
+                : (v.author?.username ?? v.author?.name ?? `User ${v.user_id}`);
             return {
               id: v.id,
               title: v.title,
               description: undefined,
               views: v.views ?? 0,
-              uploadDate: v.created_at ? new Date(v.created_at).toLocaleDateString() : '',
+              uploadDate: v.created_at
+                ? new Date(v.created_at).toLocaleDateString()
+                : "",
               authorName,
               streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
               filename: v.filename,
-              duration: v.duration
+              duration: v.duration,
             };
           });
         setSuggestedVideos(mappedSuggested);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred');
-        console.error('Error fetching video:', err);
+        setError(err instanceof Error ? err.message : "An error occurred");
+        console.error("Error fetching video:", err);
       } finally {
         setLoading(false);
       }
@@ -89,9 +95,11 @@ export default function VideoPage() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <div className="flex flex-col items-center justify-center mt-20">
-          <div className="text-red-600 text-xl mb-4">{error || 'Video not found'}</div>
+          <div className="text-red-600 text-xl mb-4">
+            {error || "Video not found"}
+          </div>
           <button
-            onClick={() => router.push('/')}
+            onClick={() => router.push("/")}
             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition"
           >
             Back to Home
@@ -109,12 +117,16 @@ export default function VideoPage() {
           <div className="lg:col-span-2">
             <VideoPlayer video={video} />
             <div className="mt-6 bg-white rounded-lg p-6 shadow">
-              <h1 className="text-2xl font-bold text-gray-900 mb-4">{video.title}</h1>
+              <h1 className="text-2xl font-bold text-gray-900 mb-4">
+                {video.title}
+              </h1>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center space-x-4">
                   <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full"></div>
                   <div>
-                    <p className="text-gray-900 font-semibold">{video.authorName}</p>
+                    <p className="text-gray-900 font-semibold">
+                      {video.authorName}
+                    </p>
                     <p className="text-gray-600 text-sm">1.5M subscribers</p>
                   </div>
                   <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full transition ml-4">
@@ -135,39 +147,48 @@ export default function VideoPage() {
                   {video.views} Aufrufe • {video.uploadDate}
                 </p>
                 <p className="text-gray-700 mt-2">
-                  This is a sample video description. Learn about the latest web development 
-                  techniques and best practices.
+                  This is a sample video description. Learn about the latest web
+                  development techniques and best practices.
                 </p>
               </div>
             </div>
           </div>
           <div className="lg:col-span-1">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Suggested Videos</h3>
+            <h3 className="text-lg font-bold text-gray-900 mb-4">
+              Suggested Videos
+            </h3>
             <div className="space-y-4">
-              {suggestedVideos.map(suggVideo => (
+              {suggestedVideos.map((suggVideo) => (
                 <button
                   key={suggVideo.id}
                   onClick={() => router.push(`/${suggVideo.id}`)}
                   className="w-full text-left group cursor-pointer hover:opacity-80 transition"
                 >
                   <div className="flex gap-3">
-                    <img 
-                      src={getThumbnailUrl(suggVideo.id)} 
+                    <img
+                      src={getThumbnailUrl(suggVideo.id)}
                       alt={suggVideo.title}
                       className="w-24 h-16 rounded object-cover"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
-                        e.currentTarget.src = '/thumbnail-placeholder.svg';
-                        e.currentTarget.classList.remove('object-cover');
-                        e.currentTarget.classList.add('object-contain', 'bg-gray-100');
+                        e.currentTarget.src = "/thumbnail-placeholder.svg";
+                        e.currentTarget.classList.remove("object-cover");
+                        e.currentTarget.classList.add(
+                          "object-contain",
+                          "bg-gray-100",
+                        );
                       }}
                     />
                     <div className="flex-1 min-w-0">
                       <h4 className="text-gray-900 font-semibold text-sm group-hover:text-blue-600 transition line-clamp-2">
                         {suggVideo.title}
                       </h4>
-                      <p className="text-gray-600 text-xs">{suggVideo.authorName}</p>
-                      <p className="text-gray-600 text-xs">{suggVideo.views} Aufrufe</p>
+                      <p className="text-gray-600 text-xs">
+                        {suggVideo.authorName}
+                      </p>
+                      <p className="text-gray-600 text-xs">
+                        {suggVideo.views} Aufrufe
+                      </p>
                     </div>
                   </div>
                 </button>

@@ -6,3 +6,6 @@ server:
 
 build:
 	npm run build
+
+prettier-fix:
+	npm run format

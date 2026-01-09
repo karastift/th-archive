@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { Search, Upload, User, Plus } from 'lucide-react';
-import Link from 'next/link';
-import logo from '../public/TH_Wildau_Logo.png';
-import { fetchUsers, type UserResponse } from '../lib/api';
-import { useUserSession } from '../lib/session';
+import React, { useEffect, useState } from "react";
+import { Search, Upload, User, Plus } from "lucide-react";
+import Link from "next/link";
+import logo from "../public/TH_Wildau_Logo.png";
+import { fetchUsers, type UserResponse } from "../lib/api";
+import { useUserSession } from "../lib/session";
 
 export const Navbar: React.FC = () => {
   const { user, setUser } = useUserSession();
@@ -27,14 +27,13 @@ export const Navbar: React.FC = () => {
     <nav className="border-b border-gray-200 bg-white px-6 py-4">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <Link href="/" className="flex items-center justify-center transition">
-            <img 
-              src={logo.src} 
-              alt="TH Archive Logo" 
-              className="h-10 w-auto"
-            />
+          <Link
+            href="/"
+            className="flex items-center justify-center transition"
+          >
+            <img src={logo.src} alt="TH Archive Logo" className="h-10 w-auto" />
           </Link>
-          <Link 
+          <Link
             href="/"
             className="text-2xl font-bold text-gray-900 cursor-pointer transition"
           >
@@ -44,17 +43,17 @@ export const Navbar: React.FC = () => {
         <div className="flex items-center space-x-4">
           <div className="min-w-[180px]">
             <select
-              value={user?.id ?? ''}
+              value={user?.id ?? ""}
               onChange={(e) => {
                 const val = e.target.value;
-                const next = users.find(u => String(u.id) === val) || null;
+                const next = users.find((u) => String(u.id) === val) || null;
                 setUser(next ?? null);
               }}
               className="bg-gray-100 text-gray-900 px-3 py-2 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
               title="Select user (temporary login)"
             >
               <option value="">Nutzer auswählen</option>
-              {users.map(u => (
+              {users.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.username} ({u.role})
                 </option>
@@ -69,8 +68,8 @@ export const Navbar: React.FC = () => {
             <Plus size={16} />
             <span>Neu</span>
           </Link>
-          {user?.role === 'professor' && (
-            <Link 
+          {user?.role === "professor" && (
+            <Link
               href="/upload"
               className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition"
             >
@@ -78,7 +77,7 @@ export const Navbar: React.FC = () => {
               <span>Hochladen</span>
             </Link>
           )}
-          <Link 
+          <Link
             href="/profile"
             className="flex items-center space-x-2 text-gray-700 hover:bg-gray-100 px-4 py-2 rounded-lg transition"
           >

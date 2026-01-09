@@ -1,5 +1,7 @@
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, func
+from sqlalchemy import (Column, DateTime, ForeignKey, Integer, String, Text,
+                        func)
 from sqlalchemy.orm import relationship
+
 from app.core.database import Base
 
 
@@ -20,7 +22,9 @@ class Video(Base):
     # Relationships
     user = relationship("User", back_populates="videos")
     course = relationship("Course", back_populates="videos")
-    reactions = relationship("VideoReaction", back_populates="video", cascade="all, delete-orphan")
+    reactions = relationship(
+        "VideoReaction", back_populates="video", cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<Video(id={self.id}, title='{self.title}', views={self.views}, course_id={self.course_id})>"
