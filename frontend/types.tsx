@@ -1,7 +1,7 @@
 export interface Video {
   id: number;
   title: string;
-  description?: string;
+  description: string;
   views: number;
   uploadDate: string;
   authorName: string;

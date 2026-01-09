@@ -37,7 +37,7 @@ export default function ProfilePage() {
             id: v.id,
             title: v.title,
             thumbnail: `http://localhost:8000/api/videos/${v.id}/stream`,
-            duration: undefined,
+            description: v.description,
             views: v.views ?? 0,
             uploadDate: v.created_at
               ? new Date(v.created_at).toLocaleDateString()
@@ -45,6 +45,7 @@ export default function ProfilePage() {
             authorName,
             streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
             filename: v.filename,
+            duration: v.duration,
           };
         });
         setUserVideos(mapped);

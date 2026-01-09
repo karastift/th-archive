@@ -43,7 +43,7 @@ export default function CoursePage() {
           return {
             id: v.id,
             title: v.title,
-            description: undefined,
+            description: v.description,
             views: v.views ?? 0,
             uploadDate: v.created_at
               ? new Date(v.created_at).toLocaleDateString()

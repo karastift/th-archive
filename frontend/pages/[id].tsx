@@ -31,7 +31,7 @@ export default function VideoPage() {
         const mappedVideo: Video = {
           id: videoData.id,
           title: videoData.title,
-          description: undefined,
+          description: videoData.description,
           views: videoData.views ?? 0,
           uploadDate: videoData.created_at
             ? new Date(videoData.created_at).toLocaleDateString()
@@ -56,7 +56,7 @@ export default function VideoPage() {
             return {
               id: v.id,
               title: v.title,
-              description: undefined,
+              description: v.description,
               views: v.views ?? 0,
               uploadDate: v.created_at
                 ? new Date(v.created_at).toLocaleDateString()
@@ -108,7 +108,6 @@ export default function VideoPage() {
       </div>
     );
   }
-
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
@@ -147,8 +146,7 @@ export default function VideoPage() {
                   {video.views} Aufrufe • {video.uploadDate}
                 </p>
                 <p className="text-gray-700 mt-2">
-                  This is a sample video description. Learn about the latest web
-                  development techniques and best practices.
+                  {video.description}
                 </p>
               </div>
             </div>

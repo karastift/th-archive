@@ -4,7 +4,7 @@ export interface VideoResponse {
   id: number;
   user_id: number;
   title: string;
-  description?: string | null;
+  description: string;
   filename: string;
   preview_filename?: string | null;
   created_at: string; // ISO string from backend
@@ -20,7 +20,7 @@ const USERS_BASE = `${API_BASE_URL}/api/users`;
 export interface CourseResponse {
   id: number;
   name: string;
-  description?: string | null;
+  description: string;
   professor: {
     id: number;
     username: string;
@@ -83,7 +83,7 @@ export async function fetchCourses(
 
 export async function createCourse(input: {
   name: string;
-  description?: string | null;
+  description: string;
   professor_id: number;
 }): Promise<CourseResponse> {
   const response = await fetch(`${COURSES_BASE}/create`, {
