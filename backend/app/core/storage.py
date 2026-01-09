@@ -1,12 +1,13 @@
-from pathlib import Path
 import uuid
+from pathlib import Path
+
 import boto3
-from botocore.client import Config
-from botocore.client import ClientError
-
 from app.core.config import settings
-from app.exceptions.file_errors import ObjectNotFoundException, UnsupportedFormatException
-
+from app.exceptions.file_errors import (
+    ObjectNotFoundException,
+    UnsupportedFormatException,
+)
+from botocore.client import ClientError, Config
 
 s3_client = boto3.client(
     "s3",
@@ -14,7 +15,7 @@ s3_client = boto3.client(
     aws_access_key_id=settings.MINIO_ACCESS_KEY,
     aws_secret_access_key=settings.MINIO_SECRET_KEY,
     region_name="us-east-1",
-    config=Config(signature_version="s3v4")
+    config=Config(signature_version="s3v4"),
 )
 
 
@@ -34,11 +35,15 @@ def get_file_size(bucket: str, key: str):
     return obj_head["ContentLength"]
 
 
-def iter_s3_file(bucket: str, key: str, start: int, end: int, chunk_size: int = 1024*1024):
+def iter_s3_file(
+    bucket: str, key: str, start: int, end: int, chunk_size: int = 1024 * 1024
+):
     bytes_remaining = end - start + 1
     while bytes_remaining > 0:
         chunk_end = start + min(chunk_size, bytes_remaining) - 1
-        response = s3_client.get_object(Bucket=bucket, Key=key, Range=f"bytes={start}-{chunk_end}")
+        response = s3_client.get_object(
+            Bucket=bucket, Key=key, Range=f"bytes={start}-{chunk_end}"
+        )
         data = response["Body"].read()
         yield data
         bytes_remaining -= len(data)
@@ -51,15 +56,15 @@ def delete_from_bucket(bucket: str, key: str):
 
     except ClientError as e:
 
-        error_code = e.response['Error']['Code']
+        error_code = e.response["Error"]["Code"]
 
         if error_code != "NoSuchKey":
             raise ObjectNotFoundException(bucket, key)
-        
+
         raise e
 
 
-def generate_filename(file_name = "") -> str:
+def generate_filename(file_name="") -> str:
 
     extension = Path(file_name.filename or "").suffix.lstrip(".")
 
@@ -67,4 +72,3 @@ def generate_filename(file_name = "") -> str:
         raise UnsupportedFormatException(file_name)
 
     return f"{uuid.uuid4()}.{extension}"
-

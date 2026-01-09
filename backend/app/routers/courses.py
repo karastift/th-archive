@@ -1,13 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
-from typing import List, Optional
 import logging
+from typing import List, Optional
 
 from app.models.course import Course
 from app.models.user import User
-from app.schema.course import CourseResponse, CourseCreate
+from app.schema.course import CourseCreate, CourseResponse
 from app.schema.user import UserPublic
 from app.utils.deps import get_db
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
@@ -40,18 +40,24 @@ def list_courses(
     ]
 
 
-@router.post("/create", response_model=CourseResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/create", response_model=CourseResponse, status_code=status.HTTP_201_CREATED
+)
 def create_course(payload: CourseCreate, db: Session = Depends(get_db)):
     """Create a course led by the given professor. Requires professor role."""
 
-    professor: Optional[User] = db.query(User).filter(User.id == payload.professor_id).first()
+    professor: Optional[User] = (
+        db.query(User).filter(User.id == payload.professor_id).first()
+    )
 
     if not professor:
         raise HTTPException(status_code=404, detail="Professor not found")
     if professor.role != "professor":
         raise HTTPException(status_code=403, detail="User is not a professor")
 
-    course = Course(name=payload.name, description=payload.description, professor_id=professor.id)
+    course = Course(
+        name=payload.name, description=payload.description, professor_id=professor.id
+    )
 
     db.add(course)
     db.commit()
