@@ -39,16 +39,12 @@ server:
 		--workers 4 \
 		--log-level info
 
+.PHONY: format
+format:
+	pre-commit run --all-files
+
 # die hier können wir dann später in der pipeline verwenden
 
 # .PHONY: test
 # test:
 # 	$(UV) run pytest -q
-
-# .PHONY: lint
-# lint:
-# 	$(UV) run ruff check .
-
-# .PHONY: format
-# format:
-# 	$(UV) run ruff format .

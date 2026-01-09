@@ -7,5 +7,5 @@ server:
 build:
 	npm run build
 
-prettier-fix:
+format:
 	npm run format
