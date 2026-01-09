@@ -126,11 +126,7 @@ export default function VideoPage() {
                     <p className="text-gray-900 font-semibold">
                       {video.authorName}
                     </p>
-                    <p className="text-gray-600 text-sm">1.5M subscribers</p>
                   </div>
-                  <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full transition ml-4">
-                    Abbonieren
-                  </button>
                 </div>
                 <div className="flex space-x-2">
                   <button className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition">
