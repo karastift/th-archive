@@ -4,6 +4,7 @@ import { VideoPlayer } from "../components/VideoPlayer";
 import { Video } from "../types";
 import { Navbar } from "../components/Navbar";
 import { fetchVideoById, fetchAllVideos, getThumbnailUrl } from "../lib/api";
+import toast from "react-hot-toast";
 
 export default function VideoPage() {
   const router = useRouter();
@@ -132,7 +133,17 @@ export default function VideoPage() {
                   <button className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition">
                     ♥️ Like
                   </button>
-                  <button className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition">
+                  <button
+                    className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition"
+                    onClick={() => {
+                      navigator.clipboard
+                        .writeText(window.location.href)
+                        .then(() => toast.success("URL kopiert!"))
+                        .catch(() =>
+                          toast.error("URL kopieren fehlgeschlagen"),
+                        );
+                    }}
+                  >
                     Teilen
                   </button>
                 </div>
@@ -141,9 +152,7 @@ export default function VideoPage() {
                 <p className="text-gray-700">
                   {video.views} Aufrufe • {video.uploadDate}
                 </p>
-                <p className="text-gray-700 mt-2">
-                  {video.description}
-                </p>
+                <p className="text-gray-700 mt-2">{video.description}</p>
               </div>
             </div>
           </div>
