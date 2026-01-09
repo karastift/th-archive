@@ -1,13 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, Request
-from fastapi.responses import FileResponse, StreamingResponse
+import math
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Request
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from typing import List, Optional
 import logging
-import uuid
 import os
-from pathlib import Path
 import mimetypes
-import aiofiles
 import re
 from botocore.exceptions import ClientError
 
@@ -19,6 +17,8 @@ from app.models.video import Video
 from app.models.user import User
 from app.schema.video import VideoCreate, VideoResponse, VideoUpdate, video_create_form
 from app.schema.user import UserPublic
+from moviepy import VideoFileClip
+import tempfile
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +57,29 @@ async def upload_video(
 
     except UnsupportedFormatException:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File must have an extension")
+    
+    # Get Video duration
+    with tempfile.NamedTemporaryFile(delete=True) as tmp:
+        tmp.write(file.file.read())
+        tmp.flush()
+        
+        clip = VideoFileClip(tmp.name)
+        video_duration = clip.duration
+        clip.close()
+    
+    # Reset file to successfully store to S3
+    await file.seek(0)
+
+    # Format Video duration
+    total_seconds = int(math.floor(video_duration))
+
+    hours, remainder = divmod(total_seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+
+    if hours > 0:
+        formatted_duration = f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+    else:
+        formatted_duration = f"{minutes:02d}:{seconds:02d}"
 
     try:
         # Upload video to S3 chunks
@@ -77,6 +100,7 @@ async def upload_video(
             description=metadata.description,
             filename=video_key,
             thumbnail=preview_key,
+            duration=formatted_duration,
         )
         db.add(new_video)
         db.commit()
@@ -94,6 +118,7 @@ async def upload_video(
             created_at=new_video.created_at,
             views=new_video.views,
             author=UserPublic.model_validate(user),
+            duration=new_video.duration,
         )
 
     except Exception as e:
@@ -127,6 +152,7 @@ def get_videos(
             created_at=video.created_at,
             views=video.views,
             author=UserPublic.model_validate(video.user),
+            duration=video.duration,
         )
         for video in videos
     ]
@@ -152,6 +178,7 @@ def get_video(video_id: int, db: Session = Depends(get_db)):
         created_at=video.created_at,
         views=video.views,
         author=UserPublic.model_validate(video.user),
+        duration=video.duration,
     )
 
 
@@ -269,6 +296,7 @@ def update_video(
         created_at=video.created_at,
         views=video.views,
         author=UserPublic.model_validate(video.user),
+        duration=video.duration,
     )
 
 

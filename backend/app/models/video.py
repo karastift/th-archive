@@ -15,6 +15,7 @@ class Video(Base):
     thumbnail = Column(String(255), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
     views = Column(Integer, default=0)
+    duration = Column(String(255))
 
     # Relationships
     user = relationship("User", back_populates="videos")

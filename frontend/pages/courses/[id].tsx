@@ -38,12 +38,13 @@ export default function CoursePage() {
           return {
             id: v.id,
             title: v.title,
-            duration: undefined,
+            description: undefined,
             views: v.views ?? 0,
             uploadDate: v.created_at ? new Date(v.created_at).toLocaleDateString() : '',
             authorName,
             streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
             filename: v.filename,
+            duration: v.duration
           };
         });
         setVideos(mapped);

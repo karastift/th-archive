@@ -10,6 +10,7 @@ export interface VideoResponse {
   created_at: string; // ISO string from backend
   views: number;
   author: any; // UserPublic shape (unknown fields here)
+  duration: string;
 }
 const API_BASE_URL = 'http://localhost:8000';
 const VIDEOS_BASE = `${API_BASE_URL}/api/videos`;

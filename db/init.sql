@@ -47,6 +47,7 @@ CREATE TABLE videos (
     thumbnail VARCHAR(255),
     created_at TIMESTAMP DEFAULT NOW(),
     views INTEGER DEFAULT 0,
+    duration VARCHAR(255),
 
     CONSTRAINT fk_video_user
         FOREIGN KEY (user_id)

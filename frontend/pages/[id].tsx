@@ -30,12 +30,13 @@ export default function VideoPage() {
         const mappedVideo: Video = {
           id: videoData.id,
           title: videoData.title,
-          duration: undefined,
+          description: undefined,
           views: videoData.views ?? 0,
           uploadDate: videoData.created_at ? new Date(videoData.created_at).toLocaleDateString() : '',
           authorName,
           streamUrl: `http://localhost:8000/api/videos/${videoData.id}/stream`,
-          filename: videoData.filename
+          filename: videoData.filename,
+          duration: videoData.duration
         };
         setVideo(mappedVideo);
 
@@ -51,12 +52,13 @@ export default function VideoPage() {
             return {
               id: v.id,
               title: v.title,
-              duration: undefined,
+              description: undefined,
               views: v.views ?? 0,
               uploadDate: v.created_at ? new Date(v.created_at).toLocaleDateString() : '',
               authorName,
               streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
-              filename: v.filename
+              filename: v.filename,
+              duration: v.duration
             };
           });
         setSuggestedVideos(mappedSuggested);

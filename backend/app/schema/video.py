@@ -40,5 +40,6 @@ class VideoResponse(BaseModel):
     created_at: datetime
     views: int
     author: UserPublic
+    duration: str
 
     model_config = ConfigDict(from_attributes=True)
