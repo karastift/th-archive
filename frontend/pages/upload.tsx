@@ -40,12 +40,11 @@ export default function UploadPage() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <div className="max-w-4xl mx-auto px-6 py-8">
-        <h2 className="text-3xl font-bold text-gray-900 mb-8">Upload Video</h2>
+        <h2 className="text-3xl font-bold text-gray-900 mb-8">Video hochladen</h2>
         <div className="mt-4 bg-white rounded-lg p-6 shadow">
-          <h3 className="text-gray-900 font-semibold mb-4">Video Details</h3>
           <div className="space-y-4">
             <div>
-              <label className="text-gray-700 block mb-2">Course</label>
+              <label className="text-gray-700 block mb-2">Kurs</label>
               <select
                 value={selectedCourseId}
                 onChange={(e) => {
@@ -59,9 +58,9 @@ export default function UploadPage() {
                 }}
                 className="w-full bg-gray-100 text-gray-900 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="">Select a course</option>
+                <option value="">Wähle einen Kurs aus</option>
                 {user?.role === "professor" && (
-                  <option value="__create__">+ Create new course…</option>
+                  <option value="__create__">+ Neuen Kurs erstellen…</option>
                 )}
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -71,7 +70,7 @@ export default function UploadPage() {
               </select>
             </div>
             <div>
-              <label className="text-gray-700 block mb-2">Title</label>
+              <label className="text-gray-700 block mb-2">Titel</label>
               <input
                 type="text"
                 value={title}
@@ -80,7 +79,7 @@ export default function UploadPage() {
               />
             </div>
             <div>
-              <label className="text-gray-700 block mb-2">Description</label>
+              <label className="text-gray-700 block mb-2">Beschreibung</label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -89,7 +88,7 @@ export default function UploadPage() {
             </div>
             <div>
               <label className="text-gray-700 block mb-2">
-                Preview Picture (optional)
+                Thumbnail (optional)
               </label>
               <div className="flex items-center gap-4">
                 <button
@@ -97,10 +96,10 @@ export default function UploadPage() {
                   onClick={() => previewInputRef.current?.click()}
                   className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition"
                 >
-                  Choose Preview
+                  Thumbnail auswählen
                 </button>
                 <span className="text-gray-600">
-                  {previewFile ? previewFile.name : "No preview selected"}
+                  {previewFile ? previewFile.name : "Kein Thumbnail ausgewählt"}
                 </span>
               </div>
               <input
@@ -117,7 +116,7 @@ export default function UploadPage() {
               />
             </div>
             {uploading && (
-              <div className="text-sm text-blue-600">Uploading...</div>
+              <div className="text-sm text-blue-600">Hochladen...</div>
             )}
           </div>
         </div>
@@ -137,17 +136,17 @@ export default function UploadPage() {
         >
           <Upload className="mx-auto text-gray-400 mb-4" size={48} />
           <p className="text-gray-700 text-lg mb-2">
-            Drag and drop video files to upload
+            Videodatei per Drag and Drop hochladen
           </p>
           <p className="text-gray-600 mb-4">
-            Your videos will be private until you publish them
+            Deine Videos sind nur für Kursteilnehmer einsehbar
           </p>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition"
           >
-            Dateien Auswählen
+            Datei Auswählen
           </button>
           <input
             ref={fileInputRef}
@@ -159,11 +158,11 @@ export default function UploadPage() {
               const files = e.target.files;
               if (!files || files.length === 0) return;
               if (!selectedCourseId) {
-                toast.error("Please select a course first");
+                toast.error("Bitte wähle erstmal einen Kurs aus");
                 return;
               }
               if (!user?.id) {
-                toast.error("Please select a user to upload");
+                toast.error("Bitte wähle einen Nutzer aus um etwas hochzuladen");
                 return;
               }
               setUploading(true);

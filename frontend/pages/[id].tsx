@@ -130,7 +130,17 @@ export default function VideoPage() {
                   </div>
                 </div>
                 <div className="flex space-x-2">
-                  <button className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition">
+                  <button
+                    className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition"
+                    onClick={() => {
+                      navigator.clipboard
+                        .writeText(window.location.href)
+                        .then(() => toast.success("URL kopiert!"))
+                        .catch(() =>
+                          toast.error("URL kopieren fehlgeschlagen"),
+                        );
+                    }}
+                  >
                     ♥️ Like
                   </button>
                   <button
