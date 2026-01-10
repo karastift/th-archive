@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: th-archive-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: th-archive-frontend
+  template:
+    metadata:
+      labels:
+        app: th-archive-frontend
+    spec:
+      containers:
+        - name: nextjs
+          image: frontend-th-archive:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: frontend-config

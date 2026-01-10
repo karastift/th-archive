@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: th-archive-frontend-service
+spec:
+  selector:
+    app: th-archive-frontend
+  ports:
+    - port: 3000
+      targetPort: 3000

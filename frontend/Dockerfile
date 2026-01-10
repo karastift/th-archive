@@ -14,6 +14,14 @@ RUN npm ci
 # Rebuild the source code only when needed
 FROM base AS builder
 WORKDIR /app
+
+# Define base url as build argument
+ARG NEXT_PUBLIC_API_BASE=/api
+
+# Make them available as env during build
+ENV NEXT_PUBLIC_API_BASE=${NEXT_PUBLIC_API_BASE}
+# ENV NEXT_PUBLIC_SOME_OTHER_VAR=${NEXT_PUBLIC_SOME_OTHER_VAR}
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 

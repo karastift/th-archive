@@ -6,18 +6,18 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: fastapi
+      app: th-archive-backend
   template:
     metadata:
       labels:
-        app: fastapi
+        app: th-archive-backend
     spec:
       containers:
-        - name: fastapi
+        - name: th-archive-backend
           image: backend-th-archive
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 80
+            - containerPort: 8000
           resources:
             requests:
               cpu: "100m"

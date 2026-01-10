@@ -1,5 +1,3 @@
-// Centralized API functions for video- and course-related endpoints
-
 export interface VideoResponse {
   id: number;
   user_id: number;
@@ -13,11 +11,12 @@ export interface VideoResponse {
   author: any; // UserPublic shape (unknown fields here)
   duration: string;
 }
-const API_BASE_URL = "http://localhost:8000";
-const VIDEOS_BASE = `${API_BASE_URL}/api/videos`;
-const COURSES_BASE = `${API_BASE_URL}/api/courses`;
-const USERS_BASE = `${API_BASE_URL}/api/users`;
-const REACTIONS_BASE = `${API_BASE_URL}/api/reactions`;
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE!;
+
+const VIDEOS_BASE = `${API_BASE_URL}/videos`;
+const COURSES_BASE = `${API_BASE_URL}/courses`;
+const USERS_BASE = `${API_BASE_URL}/users`;
+const REACTIONS_BASE = `${API_BASE_URL}/reactions`;
 
 export interface CourseResponse {
   id: number;
