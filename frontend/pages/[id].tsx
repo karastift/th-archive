@@ -10,6 +10,7 @@ import {
   likeVideo,
   getUserVideoReaction,
   unlikeVideo,
+  incrementVideoViews,
 } from "../lib/api";
 import toast from "react-hot-toast";
 import { useUserSession } from "../lib/session";
@@ -33,27 +34,6 @@ export default function VideoPage() {
         setError(null);
         // Fetch the specific video
         const videoData = await fetchVideoById(id as string);
-        const authorName =
-          typeof videoData.author === "string"
-            ? videoData.author
-            : (videoData.author?.username ??
-              videoData.author?.name ??
-              `User ${videoData.user_id}`);
-        const mappedVideo: Video = {
-          id: videoData.id,
-          title: videoData.title,
-          courseId: videoData.course_id,
-          description: videoData.description,
-          views: videoData.views ?? 0,
-          uploadDate: videoData.created_at
-            ? new Date(videoData.created_at).toLocaleDateString()
-            : "",
-          authorName,
-          streamUrl: `http://localhost:8000/api/videos/${videoData.id}/stream`,
-          filename: videoData.filename,
-          duration: videoData.duration,
-        };
-        setVideo(mappedVideo);
 
         // ----- Fetch Reaction for THIS USER + VIDEO -----
         const videoReactionData = await getUserVideoReaction({
@@ -77,6 +57,33 @@ export default function VideoPage() {
 
         // Fetch all videos for suggested videos
         const allVideosData = await fetchAllVideos();
+        const currentVideoData = allVideosData.find(
+          (v: any) => v.id === videoData.id,
+        );
+
+        // Get current video
+        const authorName =
+          typeof currentVideoData.author === "string"
+            ? currentVideoData.author
+            : (currentVideoData.author?.username ??
+              currentVideoData.author?.name ??
+              `User ${currentVideoData.user_id}`);
+        const mappedVideo: Video = {
+          id: currentVideoData.id,
+          title: currentVideoData.title,
+          courseId: currentVideoData.course_id,
+          description: currentVideoData.description,
+          views: currentVideoData.views ?? 0,
+          uploadDate: currentVideoData.created_at
+            ? new Date(currentVideoData.created_at).toLocaleDateString()
+            : "",
+          authorName,
+          streamUrl: `http://localhost:8000/api/videos/${currentVideoData.id}/stream`,
+          filename: currentVideoData.filename,
+          duration: currentVideoData.duration,
+        };
+        setVideo(mappedVideo);
+
         const getTime = (d?: string | null) => (d ? new Date(d).getTime() : 0);
         const mappedSuggested = allVideosData
           .filter((v: any) => v.course_id === videoData.course_id)
@@ -104,7 +111,6 @@ export default function VideoPage() {
               duration: v.duration,
             };
           });
-        console.log(allVideosData, videoData.course_id);
         setSuggestedVideos(mappedSuggested);
       } catch (err) {
         setError(err instanceof Error ? err.message : "An error occurred");
@@ -115,7 +121,7 @@ export default function VideoPage() {
     };
 
     fetchVideo();
-  }, [id]);
+  }, [id, user?.id]);
 
   if (loading) {
     return (
@@ -170,9 +176,17 @@ export default function VideoPage() {
                   {videoReaction && videoReaction.reaction ? (
                     <button
                       className="bg-blue-100 hover:bg-blue-200 text-gray-900 px-4 py-2 rounded-full transition"
-                      onClick={() => {
-                        unlikeVideo({ reaction_id: videoReaction.id });
-                        setVideoReaction(null);
+                      onClick={async () => {
+                        if (!user?.id) {
+                          toast.error("Please sign in to unlike");
+                          return;
+                        }
+                        try {
+                          await unlikeVideo({ reaction_id: videoReaction.id });
+                          setVideoReaction(null);
+                        } catch (err) {
+                          toast.error("Failed to unlike video");
+                        }
                       }}
                     >
                       ♥️ Like
@@ -181,19 +195,27 @@ export default function VideoPage() {
                     <button
                       className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition"
                       onClick={async () => {
-                        const videoReactionData = await likeVideo({
-                          user_id: user.id,
-                          video_id: video.id,
-                        });
-                        if (videoReactionData) {
-                          const mappedReaction: Reaction = {
-                            id: videoReactionData.id,
-                            userId: videoReactionData.userId,
-                            videoId: videoReactionData.videoId,
-                            reaction: Boolean(videoReactionData.reaction),
-                            createdAt: new Date(videoReactionData.createdAt),
-                          };
-                          setVideoReaction(mappedReaction);
+                        if (!user?.id) {
+                          toast.error("Please sign in to like");
+                          return;
+                        }
+                        try {
+                          const videoReactionData = await likeVideo({
+                            user_id: user.id,
+                            video_id: video.id,
+                          });
+                          if (videoReactionData) {
+                            const mappedReaction: Reaction = {
+                              id: videoReactionData.id,
+                              userId: videoReactionData.userId,
+                              videoId: videoReactionData.videoId,
+                              reaction: Boolean(videoReactionData.reaction),
+                              createdAt: new Date(videoReactionData.createdAt),
+                            };
+                            setVideoReaction(mappedReaction);
+                          }
+                        } catch (err) {
+                          toast.error("Failed to like video");
                         }
                       }}
                     >
@@ -267,7 +289,10 @@ export default function VideoPage() {
                 ) : (
                   <button
                     key={suggVideo.id}
-                    onClick={() => router.push(`/${suggVideo.id}`)}
+                    onClick={() => {
+                      router.push(`/${suggVideo.id}`);
+                      incrementVideoViews({ video_id: suggVideo.id });
+                    }}
                     className="w-full text-left group cursor-pointer hover:opacity-80 transition"
                   >
                     <div className="flex gap-3">

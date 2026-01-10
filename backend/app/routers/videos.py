@@ -204,6 +204,21 @@ def get_video(video_id: int, db: Session = Depends(get_db)):
     )
 
 
+@router.post("/{video_id}")
+def increment_video_views(video_id: int, db: Session = Depends(get_db)):
+    "Increment video views"
+    video = db.query(Video).filter(Video.id == video_id).first()
+
+    try:
+        video.views = (video.views or 0) + 1
+        db.commit()
+        db.refresh(video)
+    except Exception as e:
+        logger.warning(f"Failed to increment view count for video {video_id}: {e}")
+
+    return None
+
+
 @router.get("/{video_id}/stream")
 async def stream_video_s3(
     video_id: int, request: Request, db: Session = Depends(get_db)
@@ -212,14 +227,6 @@ async def stream_video_s3(
     video = db.query(Video).filter(Video.id == video_id).first()
     if not video:
         raise HTTPException(status_code=404, detail="Video not found")
-
-    # Increment view count
-    try:
-        video.views = (video.views or 0) + 1
-        db.commit()
-        db.refresh(video)
-    except Exception as e:
-        logger.warning(f"Failed to increment view count for video {video_id}: {e}")
 
     key = video.filename
 

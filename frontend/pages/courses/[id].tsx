@@ -6,6 +6,7 @@ import {
   fetchCourseVideos,
   fetchCourseById,
   type CourseResponse,
+  incrementVideoViews,
 } from "../../lib/api";
 import Link from "next/link";
 import { Video } from "../../types";
@@ -67,6 +68,7 @@ export default function CoursePage() {
   }, [courseId]);
 
   const handleVideoSelect = (video: Video) => {
+    incrementVideoViews({ video_id: video.id });
     router.push(`/${video.id}`);
   };
 

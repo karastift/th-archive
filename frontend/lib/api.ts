@@ -31,7 +31,6 @@ export interface CourseResponse {
 export async function fetchAllVideos(): Promise<VideoResponse[]> {
   const response = await fetch(`${VIDEOS_BASE}/`);
   if (!response.ok) throw new Error("Failed to fetch videos");
-  console.log(response);
   return response.json();
 }
 
@@ -41,6 +40,17 @@ export async function fetchVideoById(
   const response = await fetch(`${VIDEOS_BASE}/${id}`);
   if (!response.ok) throw new Error("Failed to fetch video");
   return response.json();
+}
+
+export async function incrementVideoViews(input: { video_id: number }) {
+  const response = await fetch(`${VIDEOS_BASE}/${input.video_id}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+  if (!response.ok) throw new Error("Failed to increment video view count");
+  return null;
 }
 
 export async function fetchUserVideos(
@@ -217,5 +227,5 @@ export async function unlikeVideo(input: {
     },
   });
   if (!response.ok) throw new Error("Failed to unlike video");
-  return null;
+  return response.json();
 }
