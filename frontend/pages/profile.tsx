@@ -46,6 +46,7 @@ export default function ProfilePage() {
             streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
             filename: v.filename,
             duration: v.duration,
+            courseId: v.course_id,
           };
         });
         setUserVideos(mapped);

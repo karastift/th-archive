@@ -251,7 +251,7 @@ export default function VideoPage() {
                           );
                         }}
                       />
-                      <div className="flex-1 min-w-0">
+                      <div className="flex-1 min-w-0 mt-1">
                         <h4 className="text-gray-900 font-semibold text-sm transition line-clamp-2">
                           {suggVideo.title}
                         </h4>
@@ -285,7 +285,7 @@ export default function VideoPage() {
                           );
                         }}
                       />
-                      <div className="flex-1 min-w-0">
+                      <div className="flex-1 min-w-0 mt-1">
                         <h4 className="text-gray-900 font-semibold text-sm group-hover:text-blue-600 transition line-clamp-2">
                           {suggVideo.title}
                         </h4>

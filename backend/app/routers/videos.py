@@ -213,6 +213,14 @@ async def stream_video_s3(
     if not video:
         raise HTTPException(status_code=404, detail="Video not found")
 
+    # Increment view count
+    try:
+        video.views = (video.views or 0) + 1
+        db.commit()
+        db.refresh(video)
+    except Exception as e:
+        logger.warning(f"Failed to increment view count for video {video_id}: {e}")
+
     key = video.filename
 
     range_header = request.headers.get("range")
