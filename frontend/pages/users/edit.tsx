@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import toast from "react-hot-toast";
 import { Navbar } from "../../components/Navbar";
@@ -6,16 +6,31 @@ import { useUserSession } from "../../lib/session";
 import { editUser } from "../../lib/api";
 
 export default function NewUserPage() {
-  const { user } = useUserSession();
   const router = useRouter();
-  const { setUser } = useUserSession();
-  const [username, setUsername] = useState(user.username);
-  const [role, setRole] = useState<"student" | "professor">(user.role);
-  const [description, setDescription] = useState(user.description);
+
+  const { user, setUser } = useUserSession();
+
+  const [username, setUsername] = useState("");
+  const [role, setRole] = useState<"student" | "professor">("student");
+  const [description, setDescription] = useState("");
+
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setUsername(user.username);
+      setRole(user.role);
+      setDescription(user.description ?? "");
+    }
+  }, [user]);
+
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      toast.error("Nutzer nicht geladen");
+      return;
+    }
     if (!username.trim()) {
       toast.error("Username is required");
       return;
@@ -42,6 +57,17 @@ export default function NewUserPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
+      {!user ? (
+        <div className="max-w-md mx-auto px-6 py-10">
+          <h1 className="text-2xl font-bold text-gray-900 mb-6">
+            Nutzer bearbeiten
+          </h1>
+          <div className="flex items-center justify-center py-16">
+            <span className="h-6 w-6 mr-3 rounded-full border-2 border-blue-600 border-t-transparent animate-spin" />
+            <span className="text-gray-700">Lade Nutzerdaten…</span>
+          </div>
+        </div>
+      ) : (
       <div className="max-w-md mx-auto px-6 py-10">
         <h1 className="text-2xl font-bold text-gray-900 mb-6">
           Nutzer bearbeiten
@@ -101,6 +127,7 @@ export default function NewUserPage() {
           </div>
         </form>
       </div>
+      )}
     </div>
   );
 }
