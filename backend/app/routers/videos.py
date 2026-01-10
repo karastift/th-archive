@@ -162,6 +162,7 @@ def get_videos(
     if course_id:
         query = query.filter(Video.course_id == course_id)
     videos = query.order_by(Video.created_at.desc()).offset(skip).limit(limit).all()
+
     return [
         VideoResponse(
             id=video.id,
@@ -193,6 +194,7 @@ def get_video(video_id: int, db: Session = Depends(get_db)):
         id=video.id,
         user_id=video.user.id,
         title=video.title,
+        course_id=video.course_id,
         description=video.description,
         filename=video.filename,
         created_at=video.created_at,

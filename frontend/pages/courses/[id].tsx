@@ -43,6 +43,7 @@ export default function CoursePage() {
           return {
             id: v.id,
             title: v.title,
+            courseId: v.course_id,
             description: v.description,
             views: v.views ?? 0,
             uploadDate: v.created_at

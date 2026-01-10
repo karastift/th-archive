@@ -42,6 +42,7 @@ export default function VideoPage() {
         const mappedVideo: Video = {
           id: videoData.id,
           title: videoData.title,
+          courseId: videoData.course_id,
           description: videoData.description,
           views: videoData.views ?? 0,
           uploadDate: videoData.created_at
@@ -76,8 +77,12 @@ export default function VideoPage() {
 
         // Fetch all videos for suggested videos
         const allVideosData = await fetchAllVideos();
+        const getTime = (d?: string | null) => (d ? new Date(d).getTime() : 0);
         const mappedSuggested = allVideosData
-          .filter((v: any) => v.id !== videoData.id)
+          .filter((v: any) => v.course_id === videoData.course_id)
+          .sort(
+            (a: any, b: any) => getTime(b.created_at) - getTime(a.created_at),
+          )
           .slice(0, 5)
           .map((v: any) => {
             const authorName =
@@ -87,6 +92,7 @@ export default function VideoPage() {
             return {
               id: v.id,
               title: v.title,
+              courseId: v.course_id,
               description: v.description,
               views: v.views ?? 0,
               uploadDate: v.created_at
@@ -98,6 +104,7 @@ export default function VideoPage() {
               duration: v.duration,
             };
           });
+        console.log(allVideosData, videoData.course_id);
         setSuggestedVideos(mappedSuggested);
       } catch (err) {
         setError(err instanceof Error ? err.message : "An error occurred");
@@ -221,41 +228,78 @@ export default function VideoPage() {
               Suggested Videos
             </h3>
             <div className="space-y-4">
-              {suggestedVideos.map((suggVideo) => (
-                <button
-                  key={suggVideo.id}
-                  onClick={() => router.push(`/${suggVideo.id}`)}
-                  className="w-full text-left group cursor-pointer hover:opacity-80 transition"
-                >
-                  <div className="flex gap-3">
-                    <img
-                      src={getThumbnailUrl(suggVideo.id)}
-                      alt={suggVideo.title}
-                      className="w-24 h-16 rounded object-cover"
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = "/thumbnail-placeholder.svg";
-                        e.currentTarget.classList.remove("object-cover");
-                        e.currentTarget.classList.add(
-                          "object-contain",
-                          "bg-gray-100",
-                        );
-                      }}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-gray-900 font-semibold text-sm group-hover:text-blue-600 transition line-clamp-2">
-                        {suggVideo.title}
-                      </h4>
-                      <p className="text-gray-600 text-xs">
-                        {suggVideo.authorName}
-                      </p>
-                      <p className="text-gray-600 text-xs">
-                        {suggVideo.views} Aufrufe
-                      </p>
+              {suggestedVideos.map((suggVideo) => {
+                const isCurrent = video?.id === suggVideo.id;
+                return isCurrent ? (
+                  <div
+                    key={suggVideo.id}
+                    aria-current="true"
+                    className="w-full text-left group bg-gray-100 cursor-default transition"
+                  >
+                    <div className="flex gap-3 opacity-90">
+                      <img
+                        src={getThumbnailUrl(suggVideo.id)}
+                        alt={suggVideo.title}
+                        className="w-24 h-16 rounded object-cover"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = "/thumbnail-placeholder.svg";
+                          e.currentTarget.classList.remove("object-cover");
+                          e.currentTarget.classList.add(
+                            "object-contain",
+                            "bg-gray-100",
+                          );
+                        }}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-gray-900 font-semibold text-sm transition line-clamp-2">
+                          {suggVideo.title}
+                        </h4>
+                        <p className="text-gray-600 text-xs">
+                          {suggVideo.authorName}
+                        </p>
+                        <p className="text-gray-600 text-xs">
+                          {suggVideo.views} Aufrufe • {suggVideo.uploadDate}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </button>
-              ))}
+                ) : (
+                  <button
+                    key={suggVideo.id}
+                    onClick={() => router.push(`/${suggVideo.id}`)}
+                    className="w-full text-left group cursor-pointer hover:opacity-80 transition"
+                  >
+                    <div className="flex gap-3">
+                      <img
+                        src={getThumbnailUrl(suggVideo.id)}
+                        alt={suggVideo.title}
+                        className="w-24 h-16 rounded object-cover"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = "/thumbnail-placeholder.svg";
+                          e.currentTarget.classList.remove("object-cover");
+                          e.currentTarget.classList.add(
+                            "object-contain",
+                            "bg-gray-100",
+                          );
+                        }}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-gray-900 font-semibold text-sm group-hover:text-blue-600 transition line-clamp-2">
+                          {suggVideo.title}
+                        </h4>
+                        <p className="text-gray-600 text-xs">
+                          {suggVideo.authorName}
+                        </p>
+                        <p className="text-gray-600 text-xs">
+                          {suggVideo.views} Aufrufe • {suggVideo.uploadDate}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

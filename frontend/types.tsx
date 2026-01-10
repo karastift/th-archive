@@ -1,6 +1,7 @@
 export interface Video {
   id: number;
   title: string;
+  courseId: number;
   description: string;
   views: number;
   uploadDate: string;

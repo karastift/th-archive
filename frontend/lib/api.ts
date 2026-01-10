@@ -3,6 +3,7 @@
 export interface VideoResponse {
   id: number;
   user_id: number;
+  course_id: number;
   title: string;
   description: string;
   filename: string;
@@ -31,6 +32,7 @@ export interface CourseResponse {
 export async function fetchAllVideos(): Promise<VideoResponse[]> {
   const response = await fetch(`${VIDEOS_BASE}/`);
   if (!response.ok) throw new Error("Failed to fetch videos");
+  console.log(response);
   return response.json();
 }
 
