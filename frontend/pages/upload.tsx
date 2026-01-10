@@ -40,7 +40,9 @@ export default function UploadPage() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <div className="max-w-4xl mx-auto px-6 py-8">
-        <h2 className="text-3xl font-bold text-gray-900 mb-8">Video hochladen</h2>
+        <h2 className="text-3xl font-bold text-gray-900 mb-8">
+          Video hochladen
+        </h2>
         <div className="mt-4 bg-white rounded-lg p-6 shadow">
           <div className="space-y-4">
             <div>
@@ -162,7 +164,9 @@ export default function UploadPage() {
                 return;
               }
               if (!user?.id) {
-                toast.error("Bitte wähle einen Nutzer aus um etwas hochzuladen");
+                toast.error(
+                  "Bitte wähle einen Nutzer aus um etwas hochzuladen",
+                );
                 return;
               }
               setUploading(true);

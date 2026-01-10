@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime
 from typing import List, Optional
 
 from app.models.reaction import VideoReaction
@@ -26,7 +27,7 @@ class ReactionResponse(BaseModel):
     user_id: int
     video_id: int
     reaction: bool
-    created_at: str
+    created_at: datetime
 
     class Config:
         from_attributes = True

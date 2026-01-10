@@ -9,3 +9,11 @@ export interface Video {
   filename: string;
   duration: string;
 }
+
+export interface Reaction {
+  id: number;
+  userId: number;
+  videoId: number;
+  reaction: boolean;
+  createdAt: Date;
+}

@@ -16,6 +16,7 @@ const API_BASE_URL = "http://localhost:8000";
 const VIDEOS_BASE = `${API_BASE_URL}/api/videos`;
 const COURSES_BASE = `${API_BASE_URL}/api/courses`;
 const USERS_BASE = `${API_BASE_URL}/api/users`;
+const REACTIONS_BASE = `${API_BASE_URL}/api/reactions`;
 
 export interface CourseResponse {
   id: number;
@@ -159,4 +160,61 @@ export async function editUser(input: {
   });
   if (!response.ok) throw new Error("Failed to edit user");
   return response.json();
+}
+
+interface ReactionResponse {
+  id: number;
+  userId: number;
+  videoId: number;
+  reaction: boolean;
+  createdAt: Date;
+}
+export async function likeVideo(input: {
+  user_id: number;
+  video_id: number;
+}): Promise<ReactionResponse> {
+  const content = {
+    user_id: input.user_id,
+    video_id: input.video_id,
+    reaction: true,
+  };
+  const response = await fetch(`${REACTIONS_BASE}/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(content),
+  });
+  if (!response.ok) throw new Error("Failed to like video");
+  return response.json();
+}
+
+export async function getUserVideoReaction(input: {
+  user_id: number;
+  video_id: number;
+}): Promise<ReactionResponse> {
+  const response = await fetch(
+    `${REACTIONS_BASE}/user/${input.user_id}/video/${input.video_id}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    },
+  );
+  if (!response.ok) throw new Error("Failed to get user reaction to video");
+  return response.json();
+}
+
+export async function unlikeVideo(input: {
+  reaction_id: number;
+}): Promise<ReactionResponse> {
+  const response = await fetch(`${REACTIONS_BASE}/${input.reaction_id}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+  if (!response.ok) throw new Error("Failed to unlike video");
+  return null;
 }

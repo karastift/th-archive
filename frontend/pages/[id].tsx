@@ -1,18 +1,28 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { VideoPlayer } from "../components/VideoPlayer";
-import { Video } from "../types";
+import { Reaction, Video } from "../types";
 import { Navbar } from "../components/Navbar";
-import { fetchVideoById, fetchAllVideos, getThumbnailUrl } from "../lib/api";
+import {
+  fetchVideoById,
+  fetchAllVideos,
+  getThumbnailUrl,
+  likeVideo,
+  getUserVideoReaction,
+  unlikeVideo,
+} from "../lib/api";
 import toast from "react-hot-toast";
+import { useUserSession } from "../lib/session";
 
 export default function VideoPage() {
   const router = useRouter();
   const { id } = router.query;
   const [video, setVideo] = useState<Video | null>(null);
+  const [videoReaction, setVideoReaction] = useState<Reaction | null>(null);
   const [suggestedVideos, setSuggestedVideos] = useState<Video[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { user } = useUserSession();
 
   useEffect(() => {
     if (!id) return;
@@ -43,6 +53,26 @@ export default function VideoPage() {
           duration: videoData.duration,
         };
         setVideo(mappedVideo);
+
+        // ----- Fetch Reaction for THIS USER + VIDEO -----
+        const videoReactionData = await getUserVideoReaction({
+          user_id: user.id,
+          video_id: videoData.id,
+        });
+
+        if (videoReactionData) {
+          const mappedReaction: Reaction = {
+            id: videoReactionData.id,
+            userId: videoReactionData.userId,
+            videoId: videoReactionData.videoId,
+            reaction: Boolean(videoReactionData.reaction),
+            createdAt: new Date(videoReactionData.createdAt),
+          };
+
+          setVideoReaction(mappedReaction);
+        } else {
+          setVideoReaction(null); // user hasn’t reacted yet
+        }
 
         // Fetch all videos for suggested videos
         const allVideosData = await fetchAllVideos();
@@ -130,19 +160,39 @@ export default function VideoPage() {
                   </div>
                 </div>
                 <div className="flex space-x-2">
-                  <button
-                    className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition"
-                    onClick={() => {
-                      navigator.clipboard
-                        .writeText(window.location.href)
-                        .then(() => toast.success("URL kopiert!"))
-                        .catch(() =>
-                          toast.error("URL kopieren fehlgeschlagen"),
-                        );
-                    }}
-                  >
-                    ♥️ Like
-                  </button>
+                  {videoReaction && videoReaction.reaction ? (
+                    <button
+                      className="bg-blue-100 hover:bg-blue-200 text-gray-900 px-4 py-2 rounded-full transition"
+                      onClick={() => {
+                        unlikeVideo({ reaction_id: videoReaction.id });
+                        setVideoReaction(null);
+                      }}
+                    >
+                      ♥️ Like
+                    </button>
+                  ) : (
+                    <button
+                      className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition"
+                      onClick={async () => {
+                        const videoReactionData = await likeVideo({
+                          user_id: user.id,
+                          video_id: video.id,
+                        });
+                        if (videoReactionData) {
+                          const mappedReaction: Reaction = {
+                            id: videoReactionData.id,
+                            userId: videoReactionData.userId,
+                            videoId: videoReactionData.videoId,
+                            reaction: Boolean(videoReactionData.reaction),
+                            createdAt: new Date(videoReactionData.createdAt),
+                          };
+                          setVideoReaction(mappedReaction);
+                        }
+                      }}
+                    >
+                      ♥️ Like
+                    </button>
+                  )}
                   <button
                     className="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-2 rounded-full transition"
                     onClick={() => {
