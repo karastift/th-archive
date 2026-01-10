@@ -93,6 +93,7 @@ export default function CoursePage() {
       </div>
     );
   }
+  console.log(videos);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -114,7 +115,15 @@ export default function CoursePage() {
             {error}
           </div>
         )}
-        <VideoList videos={videos} onVideoSelect={handleVideoSelect} />
+        {videos.length === 0 ? (
+          <div className="flex mt-2">
+            <div className="text-gray-700 text-xl">
+              Es sind noch keine Videos in diesem Kurs vorhanden
+            </div>
+          </div>
+        ) : (
+          <VideoList videos={videos} onVideoSelect={handleVideoSelect} />
+        )}
       </div>
     </div>
   );

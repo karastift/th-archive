@@ -40,38 +40,38 @@ def upgrade() -> None:
     # Insert mock COURSES (references professors above)
     op.execute(
         """
-        INSERT INTO courses (name, description, professor_id) VALUES
+        INSERT INTO courses (name, description, professor_id, semester) VALUES
         ('Einführung in die Wirtschaftsinformatik',
          'Grundlagen der Wirtschaftsinformatik, Informationssysteme und digitale Geschäftsmodelle.',
-         1003),
+         1003, 1),
 
         ('Grundlagen der Betriebswirtschaftslehre',
          'Zentrale betriebswirtschaftliche Konzepte, Unternehmen, Märkte und Strategien.',
-         1002),
+         1002, 1),
 
         ('Grundlagen der Programmierung',
          'Einführung in die Programmierung, grundlegende Syntax, Kontrollstrukturen und erste Konsolenanwendungen.',
-         1000),
+         1000, 1),
 
         ('Datenbanken',
          'Relationale Datenbanken, SQL, Datenmodellierung und Informationsmanagement.',
-         1000),
+         1000, 2),
 
         ('Software Engineering',
          'Methoden, Prinzipien und Werkzeuge zur professionellen Softwareentwicklung.',
-         1000),
+         1000, 2),
 
         ('Projektplanung und Projektmanagement',
          'Planung, Steuerung und Durchführung von IT-Projekten inklusive Methoden und Tools.',
-         1001),
+         1001, 2),
 
         ('Business Intelligence',
          'Analyse großer Datenmengen, Entscheidungsunterstützung und Aufbau von Data-Warehouse-Systemen.',
-         1003),
+         1003, 3),
 
         ('Cloud Computing',
          'Grundlagen und Konzepte von Cloud-Plattformen, Entwicklung und Betrieb von Anwendungen in der Cloud, Skalierung, Sicherheit und Best Practices.',
-         1001);
+         1001, 5);
         """
     )
 

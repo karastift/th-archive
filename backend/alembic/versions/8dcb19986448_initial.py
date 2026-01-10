@@ -37,6 +37,7 @@ def upgrade() -> None:
         sa.Column("name", sa.String(length=100), nullable=False),
         sa.Column("description", sa.String(length=255), nullable=True),
         sa.Column("professor_id", sa.Integer(), nullable=False),
+        sa.Column("semester", sa.Integer(), nullable=False),
         sa.ForeignKeyConstraint(
             ["professor_id"],
             ["users.id"],

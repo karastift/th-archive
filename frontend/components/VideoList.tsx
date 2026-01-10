@@ -41,7 +41,9 @@ export const VideoList: React.FC<VideoListProps> = ({
             </h3>
             <p className="text-gray-600 text-sm">@{video.authorName}</p>
             <div className="flex items-center text-gray-500 text-xs mt-2 space-x-2">
-              <span>{video.views} Aufrufe</span>
+              <span>
+                {video.views} Aufruf{video.views === 1 ? "" : "e"}
+              </span>
               <span>•</span>
               <span>{video.uploadDate}</span>
             </div>

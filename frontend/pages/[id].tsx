@@ -239,7 +239,8 @@ export default function VideoPage() {
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
                 <p className="text-gray-700">
-                  {video.views} Aufrufe • {video.uploadDate}
+                  {video.views} Aufruf{video.views === 1 ? "" : "e"} •{" "}
+                  {video.uploadDate}
                 </p>
                 <p className="text-gray-700 mt-2">{video.description}</p>
               </div>
@@ -281,7 +282,9 @@ export default function VideoPage() {
                           {suggVideo.authorName}
                         </p>
                         <p className="text-gray-600 text-xs">
-                          {suggVideo.views} Aufrufe • {suggVideo.uploadDate}
+                          {suggVideo.views} Aufruf
+                          {suggVideo.views === 1 ? "" : "e"} •{" "}
+                          {suggVideo.uploadDate}
                         </p>
                       </div>
                     </div>
@@ -318,7 +321,9 @@ export default function VideoPage() {
                           {suggVideo.authorName}
                         </p>
                         <p className="text-gray-600 text-xs">
-                          {suggVideo.views} Aufrufe • {suggVideo.uploadDate}
+                          {suggVideo.views} Aufruf
+                          {suggVideo.views === 1 ? "" : "e"} •{" "}
+                          {suggVideo.uploadDate}
                         </p>
                       </div>
                     </div>

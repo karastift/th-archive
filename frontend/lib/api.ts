@@ -26,6 +26,7 @@ export interface CourseResponse {
     id: number;
     username: string;
   };
+  semester: number;
 }
 
 export async function fetchAllVideos(): Promise<VideoResponse[]> {
@@ -97,7 +98,9 @@ export async function createCourse(input: {
   name: string;
   description: string;
   professor_id: number;
+  semester: number;
 }): Promise<CourseResponse> {
+  console.log(input);
   const response = await fetch(`${COURSES_BASE}/create`, {
     method: "POST",
     headers: {

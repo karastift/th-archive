@@ -35,6 +35,7 @@ def list_courses(
             name=c.name,
             description=c.description,
             professor=UserPublic.model_validate(c.professor),
+            semester=c.semester,
         )
         for c in courses
     ]
@@ -56,7 +57,10 @@ def create_course(payload: CourseCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=403, detail="User is not a professor")
 
     course = Course(
-        name=payload.name, description=payload.description, professor_id=professor.id
+        name=payload.name,
+        description=payload.description,
+        professor_id=professor.id,
+        semester=payload.semester,
     )
 
     db.add(course)
@@ -68,4 +72,5 @@ def create_course(payload: CourseCreate, db: Session = Depends(get_db)):
         name=course.name,
         description=course.description,
         professor=UserPublic.model_validate(professor),
+        semester=course.semester,
     )

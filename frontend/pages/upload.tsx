@@ -24,7 +24,14 @@ export default function UploadPage() {
     setSelectedCourseId("");
     // If a user is selected, filter courses by that professor; otherwise fetch all
     fetchCourses(user?.id)
-      .then(setCourses)
+      .then((cs) =>
+        setCourses(
+          [...cs].sort((a, b) => {
+            // sort by semester ascending
+            return (a.semester ?? 0) - (b.semester ?? 0);
+          }),
+        ),
+      )
       .catch((err) => {
         console.error("Failed to load courses", err);
         toast.error("Failed to load courses");

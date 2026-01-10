@@ -10,6 +10,7 @@ class Course(Base):
     name = Column(String(100), nullable=False)
     description = Column(String(255), nullable=True)
     professor_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    semester = Column(Integer, nullable=False)
 
     # Relationships
     professor = relationship("User", back_populates="led_courses")
@@ -18,4 +19,4 @@ class Course(Base):
     )
 
     def __repr__(self):
-        return f"<Course(id={self.id}, name='{self.name}', professor_id={self.professor_id})>"
+        return f"<Course(id={self.id}, name='{self.name}', professor_id={self.professor_id}, semester={self.semester})>"

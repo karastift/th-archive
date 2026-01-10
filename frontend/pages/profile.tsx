@@ -164,7 +164,7 @@ export default function ProfilePage() {
                       {video.title}
                     </h4>
                     <p className="text-gray-600 text-sm">
-                      {video.views} Aufrufe
+                      {video.views} Aufruf{video.views === 1 ? "" : "e"}
                     </p>
                   </div>
                 </button>

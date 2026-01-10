@@ -41,6 +41,21 @@ export default function Home() {
     );
   }
 
+  // Group courses by semester and prepare an ordered list of semesters
+  const groupedCourses: Record<string, CourseResponse[]> = courses.reduce(
+    (acc, course) => {
+      const sem = course.semester ?? "Unspecified";
+      if (!acc[sem]) acc[sem] = [];
+      acc[sem].push(course);
+      return acc;
+    },
+    {} as Record<string, CourseResponse[]>,
+  );
+
+  const semesters = Object.keys(groupedCourses).sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true }),
+  );
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
@@ -52,29 +67,38 @@ export default function Home() {
       )}
 
       <div className="max-w-7xl mx-auto px-6 py-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Kurse</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-3">Kurse</h2>
         {courses.length === 0 ? (
           <div className="text-gray-600">Keine Kurse verfügbar</div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {courses.map((c) => (
-              <Link
-                key={c.id}
-                className="bg-white rounded-lg p-5 shadow hover:shadow-lg transition text-left border border-gray-200"
-                href={`/courses/${c.id}`}
-              >
-                <div className="text-lg font-semibold text-gray-900">
-                  {c.name}
+          <div>
+            {semesters.map((sem) => (
+              <div key={sem} className="mb-6">
+                <h3 className="text-xl font-semibold text-gray-800 mb-3">
+                  {sem}. Semester
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {groupedCourses[sem].map((c) => (
+                    <Link
+                      key={c.id}
+                      className="bg-white rounded-lg p-5 shadow hover:shadow-lg transition text-left border border-gray-200"
+                      href={`/courses/${c.id}`}
+                    >
+                      <div className="text-lg font-semibold text-gray-900">
+                        {c.name}
+                      </div>
+                      <div className="text-sm text-gray-600 mt-1">
+                        Professor: {c.professor.username}
+                      </div>
+                      {c.description && (
+                        <div className="text-gray-700 mt-2 line-clamp-3">
+                          {c.description}
+                        </div>
+                      )}
+                    </Link>
+                  ))}
                 </div>
-                <div className="text-sm text-gray-600 mt-1">
-                  Professor: {c.professor.username}
-                </div>
-                {c.description && (
-                  <div className="text-gray-700 mt-2 line-clamp-3">
-                    {c.description}
-                  </div>
-                )}
-              </Link>
+              </div>
             ))}
           </div>
         )}

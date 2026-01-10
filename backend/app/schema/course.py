@@ -11,6 +11,7 @@ class CourseBase(BaseModel):
 
 class CourseCreate(CourseBase):
     professor_id: int
+    semester: int
 
 
 class CourseResponse(BaseModel):
@@ -18,6 +19,7 @@ class CourseResponse(BaseModel):
     name: str
     description: Optional[str] = None
     professor: UserPublic
+    semester: int
 
     class Config:
         from_attributes = True
