@@ -9,7 +9,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: alembic
-          image: backend-th-archive
+          image: karastift/backend-th-archive:latest
           imagePullPolicy: IfNotPresent
           command: ["uv", "run", "alembic", "upgrade", "head"]
           envFrom:
