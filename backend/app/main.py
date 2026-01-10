@@ -5,8 +5,9 @@ import uvicorn
 from app.core.config import settings
 from app.core.storage import create_bucket_if_not_exists
 from app.routers import courses, reactions, users, videos
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_client import Counter, generate_latest
 
 
 @asynccontextmanager
@@ -24,6 +25,14 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+c = Counter("requests", "Requests Count")
+
+
+@app.get("/metrics")
+def metrics():
+    return Response(generate_latest(), media_type="text/plain")
+
 
 # Basic logging
 logging.basicConfig(level=logging.INFO)
