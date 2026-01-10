@@ -2,9 +2,13 @@ apiVersion: v1
 kind: Service
 metadata:
   name: th-archive-backend-service
+  namespace: default
+  labels:
+    app: th-archive-backend
 spec:
   selector:
     app: th-archive-backend
   ports:
-  - port: 8000
-    targetPort: 8000
+    - name: http
+      port: 8000
+      targetPort: 8000
