@@ -13,7 +13,7 @@ export interface VideoResponse {
 }
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE!;
 
-const VIDEOS_BASE = `${API_BASE_URL}/videos`;
+export const VIDEOS_BASE = `${API_BASE_URL}/videos`;
 const COURSES_BASE = `${API_BASE_URL}/courses`;
 const USERS_BASE = `${API_BASE_URL}/users`;
 const REACTIONS_BASE = `${API_BASE_URL}/reactions`;

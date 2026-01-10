@@ -7,6 +7,7 @@ import {
   fetchCourseById,
   type CourseResponse,
   incrementVideoViews,
+  VIDEOS_BASE,
 } from "../../lib/api";
 import Link from "next/link";
 import { Video } from "../../types";
@@ -51,7 +52,7 @@ export default function CoursePage() {
               ? new Date(v.created_at).toLocaleDateString()
               : "",
             authorName,
-            streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
+            streamUrl: `${VIDEOS_BASE}/${v.id}/stream`,
             filename: v.filename,
             duration: v.duration,
           };
