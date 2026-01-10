@@ -2,7 +2,12 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Video } from "../types";
 import { Navbar } from "../components/Navbar";
 import { useRouter } from "next/router";
-import { fetchUserVideos, getThumbnailUrl, fetchCourses } from "../lib/api";
+import {
+  fetchUserVideos,
+  getThumbnailUrl,
+  fetchCourses,
+  VIDEOS_BASE,
+} from "../lib/api";
 import { useUserSession } from "../lib/session";
 import Link from "next/link";
 
@@ -36,14 +41,14 @@ export default function ProfilePage() {
           return {
             id: v.id,
             title: v.title,
-            thumbnail: `http://localhost:8000/api/videos/${v.id}/stream`,
+            thumbnail: `${VIDEOS_BASE}/${v.id}/stream`,
             description: v.description,
             views: v.views ?? 0,
             uploadDate: v.created_at
               ? new Date(v.created_at).toLocaleDateString()
               : "",
             authorName,
-            streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
+            streamUrl: `${VIDEOS_BASE}/${v.id}/stream`,
             filename: v.filename,
             duration: v.duration,
             courseId: v.course_id,
@@ -164,7 +169,8 @@ export default function ProfilePage() {
                       {video.title}
                     </h4>
                     <p className="text-gray-600 text-sm">
-                      {video.views} Aufruf{video.views === 1 ? "" : "e"} • {video.uploadDate}
+                      {video.views} Aufruf{video.views === 1 ? "" : "e"} •{" "}
+                      {video.uploadDate}
                     </p>
                   </div>
                 </button>

@@ -11,6 +11,7 @@ import {
   getUserVideoReaction,
   unlikeVideo,
   incrementVideoViews,
+  VIDEOS_BASE,
 } from "../lib/api";
 import toast from "react-hot-toast";
 import { useUserSession } from "../lib/session";
@@ -78,7 +79,7 @@ export default function VideoPage() {
             ? new Date(currentVideoData.created_at).toLocaleDateString()
             : "",
           authorName,
-          streamUrl: `http://localhost:8000/api/videos/${currentVideoData.id}/stream`,
+          streamUrl: `${VIDEOS_BASE}/${currentVideoData.id}/stream`,
           filename: currentVideoData.filename,
           duration: currentVideoData.duration,
         };
@@ -106,7 +107,7 @@ export default function VideoPage() {
                 ? new Date(v.created_at).toLocaleDateString()
                 : "",
               authorName,
-              streamUrl: `http://localhost:8000/api/videos/${v.id}/stream`,
+              streamUrl: `${VIDEOS_BASE}/${v.id}/stream`,
               filename: v.filename,
               duration: v.duration,
             };
@@ -239,7 +240,8 @@ export default function VideoPage() {
               </div>
               <div className="bg-gray-50 rounded-lg p-4">
                 <p className="text-gray-700">
-                  {video.views} Aufruf{video.views === 1 ? "" : "e"} • {video.uploadDate}
+                  {video.views} Aufruf{video.views === 1 ? "" : "e"} •{" "}
+                  {video.uploadDate}
                 </p>
                 <p className="text-gray-700 mt-2">{video.description}</p>
               </div>
