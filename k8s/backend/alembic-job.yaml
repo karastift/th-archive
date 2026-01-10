@@ -3,10 +3,34 @@ kind: Job
 metadata:
   name: th-archive-migrations
 spec:
-  backoffLimit: 0
+  backoffLimit: 6           # ← increased a bit because migrations can be slow
+  ttlSecondsAfterFinished: 300
   template:
     spec:
       restartPolicy: Never
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:15
+          command: ['sh', '-c']
+          args:
+            - |
+              for i in $(seq 1 60); do
+                if pg_isready -h postgres -p 5432 -U "$POSTGRES_USER" -t 3; then
+                  echo "PostgreSQL is ready!"
+                  exit 0
+                fi
+                echo "Waiting for PostgreSQL... ($i/60)"
+                sleep 5
+              done
+              echo "Timeout waiting for PostgreSQL"
+              exit 1
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secrets
+                  key: POSTGRES_USER
+
       containers:
         - name: alembic
           image: karastift/backend-th-archive:latest

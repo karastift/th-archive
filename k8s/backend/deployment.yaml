@@ -12,6 +12,29 @@ spec:
       labels:
         app: th-archive-backend
     spec:
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:15          # lightweight enough and contains pg_isready
+          command: ['sh', '-c']
+          args:
+            - |
+              for i in $(seq 1 90); do
+                if pg_isready -h postgres -p 5432 -U "$POSTGRES_USER" -t 3; then
+                  echo "PostgreSQL is ready ✓"
+                  exit 0
+                fi
+                echo "Waiting for PostgreSQL... ($i/90)"
+                sleep 5
+              done
+              echo "Timeout: PostgreSQL not ready after 7.5 minutes"
+              exit 1
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secrets
+                  key: POSTGRES_USER          # adjust key name if different
+
       containers:
         - name: th-archive-backend
           image: karastift/backend-th-archive:latest
