@@ -30,6 +30,8 @@ kubectl apply -k .
 ```
 ## 4) Verify and access
 ```bash
+kubectl apply -f backend/servicemonitor.yaml
+kubectl apply -f ingress
 kubectl get pods -A
 open http://localhost:8080
 ```
