@@ -27,6 +27,7 @@ from botocore.exceptions import ClientError
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 from fastapi.responses import StreamingResponse
 from moviepy import VideoFileClip
+from prometheus_client import Counter
 from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,10 @@ router = APIRouter()
 
 VIDEO_BUCKET = settings.MINIO_BUCKET_VIDEOS
 THUMBNAIL_BUCKET = settings.MINIO_BUCKET_VIDEOS
+
+STREAM_REQUESTS = Counter(
+    "stream_requests", "Number of requests to /videos/{video_id}/stream"
+)
 
 
 @router.post(
@@ -223,7 +228,7 @@ def increment_video_views(video_id: int, db: Session = Depends(get_db)):
 async def stream_video_s3(
     video_id: int, request: Request, db: Session = Depends(get_db)
 ):
-
+    STREAM_REQUESTS.inc()
     video = db.query(Video).filter(Video.id == video_id).first()
     if not video:
         raise HTTPException(status_code=404, detail="Video not found")
