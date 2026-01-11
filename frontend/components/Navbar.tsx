@@ -13,10 +13,6 @@ export const Navbar: React.FC = () => {
     fetchUsers()
       .then((list) => {
         setUsers(list);
-        // If no user selected yet, default to the first available user
-        if (!user && list.length > 0) {
-          setUser(list[0]);
-        }
       })
       .catch(() => {
         // ignore silently for now; dropdown will be empty
