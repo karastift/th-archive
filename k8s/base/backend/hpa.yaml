@@ -14,7 +14,7 @@ spec:
   metrics:
   - type: Resource
     resource:
-      name: memory
+      name: cpu
       target:
         type: Utilization
         averageUtilization: 80
@@ -27,7 +27,7 @@ spec:
         value: 200
         periodSeconds: 60
     scaleDown:
-      stabilizationWindowSeconds: 300
+      stabilizationWindowSeconds: 10 # How many secs to wait before scaling down when lower limit is reached
       policies:
       - type: Percent
         value: 50
