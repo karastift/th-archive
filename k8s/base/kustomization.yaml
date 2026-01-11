@@ -25,6 +25,9 @@ resources:
   - frontend/deployment.yaml
 
   - ingress/ingress.yaml
+  - ingress/prometheus-ingress.yaml
+  - ingress/grafana-ingress.yaml
+  - ingress/dashboard-ingress.yaml
 
   # - admin/dashboard-values.yaml
   # - admin/dashboard-adminuser.yaml
