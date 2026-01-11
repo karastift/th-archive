@@ -7,12 +7,15 @@ from app.models.user import User
 from app.models.video import Video
 from app.utils.deps import get_db
 from fastapi import APIRouter, Depends, HTTPException, status
+from prometheus_client import Counter
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+REACTIONS = Counter("reactions", "Number of reactions to POST /api/reactions/")
 
 
 # Pydantic schemas
@@ -91,6 +94,7 @@ def create_or_update_reaction(
         logger.info(
             f"Reaction created: user {reaction_data.user_id}, video {reaction_data.video_id}"
         )
+        REACTIONS.inc()
         return new_reaction
 
 

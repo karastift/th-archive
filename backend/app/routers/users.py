@@ -5,11 +5,16 @@ from app.models.user import User
 from app.schema.user import UserCreate, UserLogin, UserResponse
 from app.utils.deps import get_db
 from fastapi import APIRouter, Depends, HTTPException, status
+from prometheus_client import Counter
 from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+USER_REGISTRATIONS = Counter(
+    "user_regristrations", "Number of users registered to POST /api/users/register"
+)
 
 
 @router.post(
@@ -37,6 +42,7 @@ def register_user(user_data: UserCreate, db: Session = Depends(get_db)):
     db.refresh(new_user)
 
     logger.info(f"New user registered: {new_user.username}")
+    USER_REGISTRATIONS.inc()
     return new_user
 
 
