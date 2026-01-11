@@ -46,6 +46,20 @@ spec:
               cpu: "100m"
             limits:
               cpu: "500m"
+          
+          # nicht über th wildau proxy gehen (damit internes rounting funtioniert)
+          env:
+            - name: HTTP_PROXY
+              value: ""
+            - name: HTTPS_PROXY
+              value: ""
+            - name: http_proxy
+              value: ""
+            - name: https_proxy
+              value: ""
+            - name: NO_PROXY
+              value: "localhost,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.svc,.cluster.local,kubernetes.default"
+
           envFrom:
             - configMapRef:
                 name: backend-config
