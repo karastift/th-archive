@@ -13,7 +13,7 @@ build-backend:
   script:
     - echo "$DOCKER_PASSWORD" | docker login $REGISTRY -u "$DOCKER_USERNAME" --password-stdin
     - cd backend
-    - docker build -t $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker build --build-arg HTTP_PROXY=http://proxy.th-wildau.de:8080 --build-arg HTTPS_PROXY=http://proxy.th-wildau.de:8080 -t $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA .
     - docker push $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
   only:
     - main
@@ -24,7 +24,7 @@ build-frontend:
   script:
     - echo "$DOCKER_PASSWORD" | docker login $REGISTRY -u "$DOCKER_USERNAME" --password-stdin
     - cd frontend
-    - docker build -t $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker build --build-arg HTTP_PROXY=http://proxy.th-wildau.de:8080 --build-arg HTTPS_PROXY=http://proxy.th-wildau.de:8080 -t $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA .
     - docker push $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
 
   only:
@@ -59,6 +59,7 @@ deploy-migrations:
   only:
     - main
   needs:
+    - create-secrets
     - build-backend
 
 
@@ -79,6 +80,7 @@ deploy:
   only:
     - main
   needs:
+    - create-secrets
     - deploy-migrations
     - build-backend
     - build-frontend
