@@ -51,8 +51,7 @@ create-configs:
   stage: deploy
   tags: ["k3s"]
   script:
-    - kubectl apply -f k8s/base/config/backend-configmap.yaml
-    - kubectl apply -f k8s/base/config/frontend-configmap.yaml
+    - kubectl apply -k k8s/base/config
     - echo "Configs created/updated"
   only:
     - main
