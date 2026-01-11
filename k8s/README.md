@@ -13,25 +13,23 @@ k3d cluster create k3s-default \
 Ensure `NEXT_PUBLIC_API_BASE` is set to `/api`.
 ```bash
 cd frontend
-docker build --build-arg NEXT_PUBLIC_API_BASE=/api -t karastift/frontend-th-archive:latest .
-k3d image import karastift/frontend-th-archive:latest -c k3s-default
+docker build -t karastift/frontend-th-archive:local-dev .
+k3d image import karastift/frontend-th-archive:local-dev
 ```
 ### Backend
 ```bash
 cd ../backend
-docker build -t karastift/backend-th-archive:latest .
-k3d image import karastift/backend-th-archive:latest -c k3s-default
+docker build -t karastift/backend-th-archive:local-dev .
+k3d image import karastift/backend-th-archive:local-dev
 ```
 ## 3) Deploy resources
 Applies Postgres, MinIO, backend, frontend, and the Alembic job.
 ```bash
 cd ../k8s
-kubectl apply -k .
+kubectl apply -k overlays/local/
 ```
 ## 4) Verify and access
 ```bash
-kubectl apply -f backend/servicemonitor.yaml
-kubectl apply -f ingress
 kubectl get pods -A
 open http://localhost:8080
 ```
