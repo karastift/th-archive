@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 USER_REGISTRATIONS = Counter(
-    "user_regristrations", "Number of users registered to POST /api/users/register"
+    "user_registrations", "Number of users registered to POST /api/users/register"
 )
 
 
