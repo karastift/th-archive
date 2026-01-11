@@ -44,11 +44,11 @@ spec:
             - containerPort: 8000
           resources:
             requests:
-              cpu: "200m"
+              cpu: "400m"
               memory: "512Mi"
             limits:
+              cpu: "1000m"
               memory: "1Gi"
-              cpu: "500m"
           
           # nicht über th wildau proxy gehen (damit internes rounting funtioniert)
           env:
