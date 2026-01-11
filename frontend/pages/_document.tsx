@@ -5,7 +5,6 @@ export default function Document() {
     <Html>
       <Head>
         <link rel="icon" href="/favicon.png" />
-        <title>TH Archive</title>
       </Head>
       <body>
         <Main />

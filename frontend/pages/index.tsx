@@ -11,6 +11,7 @@ export default function Home() {
   const { user } = useUserSession();
 
   const loadCourses = async () => {
+    if (!user?.id) return;
     try {
       setLoading(true);
       setError(null);
@@ -35,7 +36,7 @@ export default function Home() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <div className="flex items-center justify-center mt-20">
-          <div className="text-gray-700 text-xl">Loading courses...</div>
+          <div className="text-gray-700 text-xl">Kurse laden...</div>
         </div>
       </div>
     );
