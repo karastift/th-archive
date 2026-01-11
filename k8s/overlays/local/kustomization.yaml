@@ -9,3 +9,4 @@ images:
 resources:
 - ../../base
 - ../../base/backend/alembic-job.yaml
+- ../../base/config/secrets.yaml

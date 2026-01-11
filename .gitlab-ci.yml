@@ -30,6 +30,23 @@ build-frontend:
   only:
     - main
 
+create-secrets:
+  stage: deploy
+  tags: ["k3s"]
+  script:
+    - |
+      kubectl create secret generic backend-secrets \
+        --from-literal=POSTGRES_DB="${POSTGRES_DB}" \
+        --from-literal=POSTGRES_USER="${POSTGRES_USER}" \
+        --from-literal=POSTGRES_PASSWORD="${POSTGRES_PASSWORD}" \
+        --from-literal=DATABASE_URL="${DATABASE_URL}" \
+        --from-literal=MINIO_ROOT_USER="${MINIO_ROOT_USER}" \
+        --from-literal=MINIO_ROOT_PASSWORD="${MINIO_ROOT_PASSWORD}" \
+        --dry-run=client -o yaml | kubectl apply -f -
+    - echo "Secrets created/updated"
+  only:
+    - main
+
 deploy-migrations:
   stage: deploy
   tags: ["k3s"]
