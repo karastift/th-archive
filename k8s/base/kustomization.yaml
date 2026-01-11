@@ -2,7 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-  # removed secrets because pipeline will directly create them
+  # removed secrets and because pipeline will directly create them
   # added to local overlay to not complicate local setup
   # - config/secrets.yaml
   # - config
@@ -17,8 +17,8 @@ resources:
   - backend/hpa.yaml
   - backend/servicemonitor.yaml # requires installation of prometheus-grafana
 
-  # removed so the pipeline can run the job alone
-  # added to local overlay to not complicate local setup
+  # removed so the pipeline can run the job alone (through prod-migration-overlay)
+  # also added to local overlay to not complicate local setup
   # - backend/alembic-job.yaml
 
   - frontend/service.yaml
