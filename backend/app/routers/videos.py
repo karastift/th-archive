@@ -38,7 +38,7 @@ VIDEO_BUCKET = settings.MINIO_BUCKET_VIDEOS
 THUMBNAIL_BUCKET = settings.MINIO_BUCKET_VIDEOS
 
 STREAM_REQUESTS = Counter(
-    "stream_requests", "Number of requests to /videos/{video_id}/stream"
+    "stream_requests", "Number of requests to GET /api/videos/{video_id}/stream"
 )
 
 

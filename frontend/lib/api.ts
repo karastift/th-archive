@@ -230,5 +230,5 @@ export async function unlikeVideo(input: {
     },
   });
   if (!response.ok) throw new Error("Failed to unlike video");
-  return response.json();
+  return null;
 }
