@@ -19,7 +19,7 @@ resources:
   - frontend/service.yaml
   - frontend/deployment.yaml
 
-  # TODO: ingress
+  - ingress/ingress.yaml
 
   # - admin/dashboard-values.yaml
   # - admin/dashboard-adminuser.yaml

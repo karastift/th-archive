@@ -37,7 +37,7 @@ spec:
 
       containers:
         - name: th-archive-backend
-          image: karastift/backend-th-archive:latest
+          image: karastift/backend-th-archive
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000

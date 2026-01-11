@@ -6,9 +6,13 @@ COPY . /app
 # Disable development dependencies
 ENV UV_NO_DEV=1
 
-ENV HTTP_PROXY=http://proxy.th-wildau.de:8080
-ENV HTTPS_PROXY=http://proxy.th-wildau.de:8080
-ENV NO_PROXY=localhost,127.0.0.1
+ARG HTTP_PROXY
+ARG HTTPS_PROXY
+ARG NO_PROXY
+
+ENV HTTP_PROXY=${HTTP_PROXY}
+ENV HTTPS_PROXY=${HTTPS_PROXY}
+ENV NO_PROXY=${NO_PROXY}
 
 WORKDIR /app
 RUN uv sync --locked

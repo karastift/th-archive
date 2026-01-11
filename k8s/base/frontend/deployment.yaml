@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: nextjs
-          image: karastift/frontend-th-archive:latest
+          image: karastift/frontend-th-archive
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000

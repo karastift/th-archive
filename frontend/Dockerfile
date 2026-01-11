@@ -9,9 +9,13 @@ WORKDIR /app
 # Install dependencies based on the preferred package manager
 COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
 
-ENV HTTP_PROXY=http://proxy.th-wildau.de:8080
-ENV HTTPS_PROXY=http://proxy.th-wildau.de:8080
-ENV NO_PROXY=localhost,127.0.0.1
+ARG HTTP_PROXY
+ARG HTTPS_PROXY
+ARG NO_PROXY
+
+ENV HTTP_PROXY=${HTTP_PROXY}
+ENV HTTPS_PROXY=${HTTPS_PROXY}
+ENV NO_PROXY=${NO_PROXY}
 
 RUN npm ci
 
