@@ -7,6 +7,8 @@ resources:
   # - config/secrets.yaml
   # - config
 
+  - admin/dashboard-adminuser.yaml
+
   - postgres/service.yaml
   - postgres/statefulset.yaml
   - minio/service.yaml
