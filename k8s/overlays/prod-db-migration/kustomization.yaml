@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+images:
+- name: karastift/backend-th-archive
+  newTag: CHANGEME_SHA_OR_TAG
+resources:
+- ../../base/backend/alembic-job.yaml
+- ../../base/config/secrets.yaml
+- ../../base/config/backend-configmap.yaml

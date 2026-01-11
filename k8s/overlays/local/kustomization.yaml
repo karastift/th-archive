@@ -8,3 +8,4 @@ images:
   newTag: local-dev
 resources:
 - ../../base
+- ../../base/backend/alembic-job.yaml

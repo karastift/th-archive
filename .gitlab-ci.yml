@@ -1,0 +1,67 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  BACKEND_IMAGE: "karastift/backend-th-archive"
+  FRONTEND_IMAGE: "karastift/frontend-th-archive"
+  REGISTRY: "docker.io" # rely on docker for now (maybe self hosted registry later)
+
+build-backend:
+  stage: build
+  tags: ["k3s"]
+  script:
+    - echo "$DOCKER_PASSWORD" | docker login $REGISTRY -u "$DOCKER_USERNAME" --password-stdin
+    - cd backend
+    - docker build -t $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker push $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
+  only:
+    - main
+
+build-frontend:
+  stage: build
+  tags: ["k3s"]
+  script:
+    - echo "$DOCKER_PASSWORD" | docker login $REGISTRY -u "$DOCKER_USERNAME" --password-stdin
+    - cd frontend
+    - docker build -t $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker push $FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
+
+  only:
+    - main
+
+deploy-migrations:
+  stage: deploy
+  tags: ["k3s"]
+  script:
+    - cd k8s/overlays/prod-db-migration
+    - sed -i "s/CHANGEME_SHA_OR_TAG/$CI_COMMIT_SHORT_SHA/g" kustomization.yaml
+    - kubectl delete job th-archive-migrations --ignore-not-found=true
+    - kubectl apply -k .
+    - kubectl wait --for=condition=complete --timeout=5m job/th-archive-migrations
+  only:
+    - main
+  needs:
+    - build-backend
+
+
+deploy:
+  stage: deploy
+  tags: ["k3s"]
+  script:
+    - cd k8s/overlays/prod
+    - sed -i "s/CHANGEME_SHA_OR_TAG/$CI_COMMIT_SHORT_SHA/g" kustomization.yaml
+    # use sed instead of kustomize (because the kustomize under kubectl doesnt do it for some reason)
+    # - kustomize edit set image karastift/backend-th-archive=$BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
+    # - kustomize edit set image karastift/frontend-th-archive=$FRONTEND_IMAGE:$CI_COMMIT_SHORT_SHA
+    - kubectl apply -k .
+
+    - kubectl rollout status deployment/th-archive-backend --timeout=3m
+    - kubectl rollout status deployment/th-archive-frontend --timeout=3m
+    
+  only:
+    - main
+  needs:
+    - deploy-migrations
+    - build-backend
+    - build-frontend

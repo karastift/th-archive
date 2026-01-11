@@ -14,7 +14,9 @@ resources:
   - backend/service.yaml
   - backend/deployment.yaml
 
-  - backend/alembic-job.yaml
+  # removed so the pipeline can run the job alone
+  # added to local overlay to not complicate local setup
+  # - backend/alembic-job.yaml
 
   - frontend/service.yaml
   - frontend/deployment.yaml

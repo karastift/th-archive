@@ -3,8 +3,9 @@ kind: Job
 metadata:
   name: th-archive-migrations
 spec:
-  backoffLimit: 6           # ← increased a bit because migrations can be slow
-  ttlSecondsAfterFinished: 300
+  backoffLimit: 3
+  # don't auto-delete to see logs if it fails
+  # ttlSecondsAfterFinished: 300
   template:
     spec:
       restartPolicy: Never
