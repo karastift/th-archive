@@ -47,6 +47,16 @@ create-secrets:
   only:
     - main
 
+create-configs:
+  stage: deploy
+  tags: ["k3s"]
+  script:
+    - kubectl apply -f k8s/base/config/backend-configmap.yaml
+    - kubectl apply -f k8s/base/config/frontend-configmap.yaml
+    - echo "Configs created/updated"
+  only:
+    - main
+
 deploy-migrations:
   stage: deploy
   tags: ["k3s"]
@@ -60,6 +70,7 @@ deploy-migrations:
     - main
   needs:
     - create-secrets
+    - create-configs
     - build-backend
 
 
@@ -81,6 +92,7 @@ deploy:
     - main
   needs:
     - create-secrets
+    - create-configs
     - deploy-migrations
     - build-backend
     - build-frontend

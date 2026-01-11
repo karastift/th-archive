@@ -5,8 +5,7 @@ resources:
   # removed secrets because pipeline will directly create them
   # added to local overlay to not complicate local setup
   # - config/secrets.yaml
-  - config/backend-configmap.yaml
-  - config/frontend-configmap.yaml
+  # - config
 
   - postgres/service.yaml
   - postgres/statefulset.yaml

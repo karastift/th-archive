@@ -7,3 +7,7 @@ images:
   newTag: CHANGEME_SHA_OR_TAG
 resources:
 - ../../base
+
+# no config in prod because pipeline will apply them
+# no secrets in prod because pipeline will create them
+# no migrations in prod because pipeline will run them

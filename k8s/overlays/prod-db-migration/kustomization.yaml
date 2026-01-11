@@ -4,6 +4,8 @@ images:
 - name: karastift/backend-th-archive
   newTag: CHANGEME_SHA_OR_TAG
 resources:
-- ../../base/backend/alembic-job.yaml
-- ../../base/config/secrets.yaml
-- ../../base/config/backend-configmap.yaml
+# - ../../base/backend/alembic-job.yaml
+# - ../../base/config/secrets.yaml
+# - ../../base/config/backend-configmap.yaml
+- ../../base/config
+- ../../base/migrations
