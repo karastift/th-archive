@@ -7,6 +7,17 @@ variables:
   FRONTEND_IMAGE: "karastift/frontend-th-archive"
   REGISTRY: "docker.io" # rely on docker for now (maybe self hosted registry later)
 
+lint-backend:
+  stage: lint
+  tags: ["k3s"]
+  script:
+    - cd backend
+    - uv sync --dev
+    - uv run black . --check
+    - uv run isort . --check 
+  only:
+    - main
+
 build-backend:
   stage: build
   tags: ["k3s"]
@@ -17,6 +28,8 @@ build-backend:
     - docker push $BACKEND_IMAGE:$CI_COMMIT_SHORT_SHA
   only:
     - main
+  needs:
+    - lint-backend
 
 build-frontend:
   stage: build
