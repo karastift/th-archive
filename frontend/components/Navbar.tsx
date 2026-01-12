@@ -67,7 +67,7 @@ export const Navbar: React.FC = () => {
           {user?.role === "professor" && (
             <Link
               href="/upload"
-              className="flex items-center space-x-2 bg-red-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition"
+              className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition"
             >
               <Upload size={18} />
               <span>Hochladen</span>
