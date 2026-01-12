@@ -82,7 +82,11 @@ export default function Home() {
                   {groupedCourses[sem].map((c) => (
                     <Link
                       key={c.id}
-                      className="bg-white rounded-lg p-5 shadow hover:shadow-lg transition text-left border border-gray-200"
+                      className={`bg-white rounded-lg p-5 shadow hover:shadow-lg transition text-left border ${
+                        c.name === "TH Archive Meta"
+                          ? "border-red-500 ring-1 ring-red-300"
+                          : "border-gray-200"
+                      }`}
                       href={`/courses/${c.id}`}
                     >
                       <div className="text-lg font-semibold text-gray-900">
