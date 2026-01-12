@@ -1,12 +1,13 @@
 import logging
 from typing import List
 
-from app.models.user import User
-from app.schema.user import UserCreate, UserLogin, UserResponse
-from app.utils.deps import get_db
 from fastapi import APIRouter, Depends, HTTPException, status
 from prometheus_client import Counter
 from sqlalchemy.orm import Session
+
+from app.models.user import User
+from app.schema.user import UserCreate, UserLogin, UserResponse
+from app.utils.deps import get_db
 
 logger = logging.getLogger(__name__)
 

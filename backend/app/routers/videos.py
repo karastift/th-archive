@@ -6,29 +6,25 @@ import re
 import tempfile
 from typing import List, Optional
 
-from app.core.config import settings
-from app.core.storage import (
-    delete_from_bucket,
-    generate_filename,
-    get_file_size,
-    iter_s3_file,
-    s3_client,
-)
-from app.exceptions.file_errors import (
-    ObjectNotFoundException,
-    UnsupportedFormatException,
-)
-from app.models.user import User
-from app.models.video import Video
-from app.schema.user import UserPublic
-from app.schema.video import VideoCreate, VideoResponse, VideoUpdate, video_create_form
-from app.utils.deps import get_db
 from botocore.exceptions import ClientError
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
+from fastapi import (APIRouter, Depends, File, HTTPException, Request,
+                     UploadFile, status)
 from fastapi.responses import StreamingResponse
 from moviepy import VideoFileClip
 from prometheus_client import Counter
 from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.storage import (delete_from_bucket, generate_filename,
+                              get_file_size, iter_s3_file, s3_client)
+from app.exceptions.file_errors import (ObjectNotFoundException,
+                                        UnsupportedFormatException)
+from app.models.user import User
+from app.models.video import Video
+from app.schema.user import UserPublic
+from app.schema.video import (VideoCreate, VideoResponse, VideoUpdate,
+                              video_create_form)
+from app.utils.deps import get_db
 
 logger = logging.getLogger(__name__)
 

@@ -1,13 +1,14 @@
 import logging
 from typing import List, Optional
 
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
 from app.models.course import Course
 from app.models.user import User
 from app.schema.course import CourseCreate, CourseResponse
 from app.schema.user import UserPublic
 from app.utils.deps import get_db
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 

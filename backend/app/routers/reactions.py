@@ -2,14 +2,15 @@ import logging
 from datetime import datetime
 from typing import List, Optional
 
-from app.models.reaction import VideoReaction
-from app.models.user import User
-from app.models.video import Video
-from app.utils.deps import get_db
 from fastapi import APIRouter, Depends, HTTPException, status
 from prometheus_client import Counter
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+
+from app.models.reaction import VideoReaction
+from app.models.user import User
+from app.models.video import Video
+from app.utils.deps import get_db
 
 logger = logging.getLogger(__name__)
 

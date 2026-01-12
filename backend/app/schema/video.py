@@ -1,9 +1,10 @@
 from datetime import datetime
 from typing import Optional
 
-from app.schema.user import UserPublic
 from fastapi import Form
 from pydantic import BaseModel, ConfigDict
+
+from app.schema.user import UserPublic
 
 
 class VideoCreate(BaseModel):
