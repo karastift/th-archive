@@ -3,7 +3,9 @@ import string
 
 from locust import HttpUser, task
 
-API_HOSTNAME = "http://localhost:8080"
+API_HOSTNAME = "http://10.100.8.145"
+
+VIDEO_ID = 5
 
 
 class VideoUser(HttpUser):
@@ -12,7 +14,7 @@ class VideoUser(HttpUser):
     @task
     def stream_video(self):
         self.client.get(
-            "/api/videos/1/stream",
+            f"/api/videos/{VIDEO_ID}/stream",
             headers={"Range": "bytes=0-"},  # request from byte 0 to the end
         )
 
@@ -40,7 +42,7 @@ class ReactionUser(HttpUser):
 
     @task
     def like_or_unlike(self):
-        video_id = 1
+        video_id = VIDEO_ID
 
         if self.last_reaction_id is None:
             # Send a "like"
