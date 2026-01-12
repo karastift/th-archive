@@ -15,7 +15,7 @@ lint-backend:
     - cd backend
     - uv sync --dev
     - uv run black . --check
-    - uv run isort . --check 
+    - uv run isort . --check --profile black
   only:
     - main
 

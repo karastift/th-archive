@@ -9,6 +9,7 @@ from alembic import context
 load_dotenv()
 
 from app.core.database import Base
+
 # Ensure all model modules are imported
 from app.models import course, reaction, user, video  # noqa: F401
 
