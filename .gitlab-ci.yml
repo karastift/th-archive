@@ -19,6 +19,15 @@ lint-backend:
   only:
     - main
 
+lint-frontend:
+  stage: lint
+  tags: ["k3s"]
+  script:
+    - cd frontend
+    - npm run format-check
+  only:
+    - main
+
 build-backend:
   stage: build
   tags: ["k3s"]
@@ -43,6 +52,8 @@ build-frontend:
 
   only:
     - main
+  needs:
+    - lint-frontend
 
 create-secrets:
   stage: deploy
