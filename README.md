@@ -1,30 +1,42 @@
 # TH Archive
 
-FastAPI + Next.js platform to upload, catalog, and stream lecture videos. It uses PostgreSQL for metadata and MinIO (S3-compatible) for video/thumbnail storage, and ships with Kubernetes manifests (kustomize) including autoscaling and observability via Prometheus/Grafana.
+A platform for educational institutions to upload, manage, and distribute online lectures to students. Originally developed for a university cloud computing course.
 
 
 ## Architecture
+
+### Overview
 
 - Backend: FastAPI app exposing users, courses, videos, reactions and metrics endpoints
 - Object storage: MinIO for video files and thumbnails
 - Database: PostgreSQL (SQLAlchemy models and Alembic migrations)
 - Frontend: Next.js app
 - Kubernetes: Deployments, Services, Ingress, HPA (CPU-based)
+- Observability: Prometheus/Grafana
 
+### Kubernetes
 
-## Prerequisites
+![Kubernetes Workload](docs/kubernetes-workload.png)
 
-- Docker
-- k3d, kubectl, Helm
-- Node.js (frontend dev)
-- Python 3.13 and [uv](https://github.com/astral-sh/uv) (backend dev)
+### GitLab Deploy Pipeline
 
+> Note that project is developed and managed on GitLab. This repository is just a copy.
+
+![GitLab Deployment Pipeline](docs/deploymet-pipeline.png)
+
+The GitLab pipeline builds backend and frontend, builds and pushes docker images to the registry, updates kustomize overlays with the new image tags, deploys to kubernetes, and triggers database migrations via the alembic job. Secrets are set by pipeline variables.
 
 ## Local Development (without Kubernetes)
 
 This runs PostgreSQL and MinIO via docker-compose, then runs the backend and frontend locally.
 
-1) Start Postgres and MinIO
+### Prerequisites
+
+- Docker
+- Node.js (frontend dev)
+- Python 3.13 and [uv](https://github.com/astral-sh/uv) (backend dev)
+
+#### 1) Start Postgres and MinIO
 
 ```bash
 cd db
@@ -38,7 +50,7 @@ export MINIO_ROOT_PASSWORD=minioadmin
 docker compose up -d
 ```
 
-2) Backend API
+#### 2) Backend API
 
 Create a `.env` file in backend with matching values:
 
@@ -62,7 +74,7 @@ uv run alembic upgrade head
 make dev
 ```
 
-3) Frontend
+#### 3) Frontend
 
 Create an `.env.local` with the API base:
 
@@ -86,6 +98,13 @@ You should now have:
 
 
 ## Deploy to Local Kubernetes (k3d)
+
+### Prerequisites
+
+- Docker
+- k3d, kubectl, Helm
+
+### Deploy Script
 
 The script [deploy-dev.sh](deploy-dev.sh) fully provisions a local cluster, observability stack, builds and imports images, applies kustomize overlays, and prints access URLs.
 
