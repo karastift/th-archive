@@ -1,93 +1,201 @@
-# vanderschroeter_145
+# TH Archive
+
+FastAPI + Next.js platform to upload, catalog, and stream lecture videos. It uses PostgreSQL for metadata and MinIO (S3-compatible) for video/thumbnail storage, and ships with Kubernetes manifests (kustomize) including autoscaling and observability via Prometheus/Grafana.
 
 
+## Architecture
 
-## Getting started
+- Backend: FastAPI app exposing users, courses, videos, reactions and metrics endpoints
+- Object storage: MinIO for video files and thumbnails
+- Database: PostgreSQL (SQLAlchemy models and Alembic migrations)
+- Frontend: Next.js app
+- Kubernetes: Deployments, Services, Ingress, HPA (CPU-based)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Prerequisites
 
-## Add your files
+- Docker
+- k3d, kubectl, Helm
+- Node.js (frontend dev)
+- Python 3.13 and [uv](https://github.com/astral-sh/uv) (backend dev)
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
 
+## Local Development (without Kubernetes)
+
+This runs PostgreSQL and MinIO via docker-compose, then runs the backend and frontend locally.
+
+1) Start Postgres and MinIO
+
+```bash
+cd db
+# Provide the required env vars via shell or a .env file:
+export POSTGRES_USER=postgres
+export POSTGRES_PASSWORD=postgres
+export POSTGRES_DB=th_archive
+export MINIO_ROOT_USER=minioadmin
+export MINIO_ROOT_PASSWORD=minioadmin
+
+docker compose up -d
 ```
-cd existing_repo
-git remote add origin https://git.th-wildau.de/wir/cloudcomputing/ws25-26/vanderschroeter_145.git
-git branch -M main
-git push -uf origin main
+
+2) Backend API
+
+Create a `.env` file in backend with matching values:
+
+```bash
+cd backend
+cat > .env << 'EOF'
+DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/th_archive
+MINIO_ENDPOINT=http://localhost:9000
+MINIO_ROOT_USER=minioadmin
+MINIO_ROOT_PASSWORD=minioadmin
+MINIO_BUCKET_VIDEOS=videos
+MINIO_BUCKET_THUMBNAILS=thumbnails
+EOF
 ```
 
-## Integrate with your tools
+Install deps and run migrations, then start the dev server:
 
-- [ ] [Set up project integrations](https://git.th-wildau.de/wir/cloudcomputing/ws25-26/vanderschroeter_145/-/settings/integrations)
+```bash
+uv sync
+uv run alembic upgrade head
+make dev
+```
 
-## Collaborate with your team
+3) Frontend
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Create an `.env.local` with the API base:
 
-## Test and Deploy
+```bash
+cd frontend
+cat > .env.local << 'EOF'
+NEXT_PUBLIC_API_BASE=http://localhost:8000/api
+EOF
+```
 
-Use the built-in continuous integration in GitLab.
+Then run:
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+```bash
+npm install
+npm run dev
+```
 
-***
+You should now have:
+- Frontend at http://localhost:3000/
+- Backend at http://localhost:8000/api
 
-# Editing this README
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## Deploy to Local Kubernetes (k3d)
 
-## Suggestions for a good README
+The script [deploy-dev.sh](deploy-dev.sh) fully provisions a local cluster, observability stack, builds and imports images, applies kustomize overlays, and prints access URLs.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Before running, create Kubernetes secrets for the local overlay:
 
-## Name
-Choose a self-explaining name for your project.
+```bash
+cp k8s/base/secrets/secrets.yaml.example k8s/base/secrets/secrets.yaml # and adjust
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Run it:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+```bash
+./deploy-dev.sh
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+What it does
+- Ensures a k3d cluster (default name `k3s-default`) with LB ports `8080:80` and `8443:443`
+- Installs kube-prometheus-stack (Prometheus Operator + Grafana) into `monitoring`
+- Applies upstream Kubernetes Dashboard and creates an admin ServiceAccount
+- Builds backend/frontend docker images and imports into k3d
+- Applies kustomize overlay [k8s/overlays/local](k8s/overlays/local)
+- Waits for rollouts and prints credentials and URLs
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Access URLs
+- Frontend: http://localhost:8080/
+- Backend API: http://localhost:8080/api
+- Prometheus: http://prometheus.local:8080/
+- Grafana: http://grafana.local:8080/
+- K8s Dashboard: http://dashboard.local:8080/
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+For Grafana/Prometheus, add this to `/etc/hosts`:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```text
+127.0.0.1 grafana.local prometheus.local dashboard.local
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Kubernetes Architecture
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Horizontal Automatic Podscaling
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Backend HPA configuration is in [k8s/base/backend/hpa.yaml](k8s/base/backend/hpa.yaml):
+- Target: Deployment `th-archive-backend`
+- Replicas: min 1, max 5
+- Metric: CPU utilization target at 80%
+- Behavior:
+  - Scale Up: up to 200% per 60s
+  - Scale Down: stabilization window 10s, up to 50% per 60s
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Requirements:
+- Resource `requests`/`limits` are set in the backend deployment to enable CPU metrics
+- Metrics server must be available (k3s includes it)
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### Kubernetes Ingress Overview
 
-## License
-For open source projects, say how it is licensed.
+- Application Ingress: [k8s/base/ingress/ingress.yaml](k8s/base/ingress/ingress.yaml)
+	- `/` → `th-archive-frontend-service:3000`
+	- `/api` → `th-archive-backend-service:8000`
+- Observability Ingress: [grafana-ingress.yaml](k8s/base/ingress/grafana-ingress.yaml), [prometheus-ingress.yaml](k8s/base/ingress/prometheus-ingress.yaml), [dashboard-ingress.yaml](k8s/base/ingress/dashboard-ingress.yaml)
+	- `grafana.local` → Grafana Dashboard
+	- `prometheus.local` → Prometheus Dashboard
+	- `dashboard.local` → Kubernetes Dashboard
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Kustomize Overlays
+
+- Local: [k8s/overlays/local](k8s/overlays/local)
+  - Images: retagged to `:local-dev`
+  - Includes: secrets, config, and migrations
+- Production: [k8s/overlays/prod](k8s/overlays/prod)
+  - Includes: core manifests only (secrets/config/migrations managed by pipeline)
+  - Images: replace with real tags/SHAs before applying
+- Production DB Migration: [k8s/overlays/prod-db-migration](k8s/overlays/prod-db-migration)
+  - Purpose: runs the Alembic job using existing cluster config/secrets
+
+
+### Secrets and Configuration
+
+The backend expects the following environment variables (Kubernetes secret `backend-secrets` in cluster):
+
+```yaml
+# Example: k8s/base/secrets/secrets.yaml.example
+stringData:
+	POSTGRES_DB: th_archive
+	POSTGRES_USER: postgres
+	POSTGRES_PASSWORD: postgres
+	DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/th_archive
+	MINIO_ROOT_USER: minioadmin
+	MINIO_ROOT_PASSWORD: minioadmin
+```
+
+ConfigMaps provide non-sensitive configuration:
+
+```yaml
+# k8s/base/config/backend-configmap.yaml
+data:
+	MINIO_ENDPOINT: http://minio:9000
+	MINIO_BUCKET_VIDEOS: videos
+	MINIO_BUCKET_THUMBNAILS: thumbnails
+
+# k8s/base/config/frontend-configmap.yaml
+data:
+	BACKEND_INTERNAL_URL: http://th-archive-backend-service
+	NEXT_PUBLIC_API_BASE: /api
+```
+
+
+## Load Testing (Locust)
+
+Update `API_HOSTNAME` in [backend/load_testing/locustfile.py](backend/load_testing/locustfile.py) and run:
+
+```bash
+cd backend
+uv run locust -f load_testing/locustfile.py
+```
