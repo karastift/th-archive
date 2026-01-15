@@ -74,8 +74,6 @@ verify_kubectl_context() {
   fi
 }
 
-# --- Output formatting -----------------------------------------------------
-
 enable_colors=0
 if [ -t 1 ] && command -v tput >/dev/null 2>&1 && [ -z "${NO_COLOR:-}" ]; then
   if [ "$(tput colors 2>/dev/null || echo 0)" -ge 8 ]; then
